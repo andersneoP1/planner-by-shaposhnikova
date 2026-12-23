@@ -9,16 +9,16 @@ name: iOS
         description: macOS with iOS 26 Simulator
         required: true
         type: choice
-        default: macos-26-intel
-        options: [macos-26-intel, macos-26]
+        default: macos-26
+        options: [macos-26, macos-26-intel]
 concurrency:
-  group: simulator-${{ github.ref }}
+  group: simulator-${{ github.ref }}-${{ inputs.runner || 'macos-26' }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6

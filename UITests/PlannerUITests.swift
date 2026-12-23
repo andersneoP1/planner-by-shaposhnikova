@@ -40,13 +40,15 @@ final class PlannerUITests: XCTestCase {
         typeTitle("Read", app: app)
         let row = app.buttons["complete.Read"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
-        tap(app.staticTexts["Read"].firstMatch)
+        // SwiftUI exposes the whole row label, including an optional date, on its edit button.
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Read")).firstMatch)
         typeTitle(" more", app: app)
         let completion = app.buttons["complete.Read more"]
         tap(completion)
-        XCTAssertTrue(completion.label.contains("Reopen"))
-        tap(completion)
-        XCTAssertTrue(completion.label.contains("Complete"))
+        let reopened = app.buttons.matching(NSPredicate(format: "label == %@", "Reopen Read more")).firstMatch
+        tap(reopened)
+        let undone = app.buttons.matching(NSPredicate(format: "label == %@", "Complete Read more")).firstMatch
+        XCTAssertTrue(undone.waitForExistence(timeout: 8))
     }
 
     func testHabit() {
@@ -59,7 +61,7 @@ final class PlannerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Reset count Walk"].waitForExistence(timeout: 5))
     }
 
-    func testTabsAndFormat() {
+    func testTabsAndFormat() throws {
         let app = launch()
         tap(app.tabBars.buttons["Calendar"])
         XCTAssertTrue(app.segmentedControls.firstMatch.waitForExistence(timeout: 5))
@@ -68,9 +70,16 @@ final class PlannerUITests: XCTestCase {
         tap(app.tabBars.buttons["Profile"])
         tap(app.descendants(matching: .any)["calendarSettings"].firstMatch)
         let toggle = app.switches["clockFormat"].firstMatch
-        let old = toggle.value as? String
-        tap(toggle)
-        XCTAssertNotEqual(toggle.value as? String, old)
+        XCTAssertTrue(toggle.waitForExistence(timeout: 8))
+        let old = try XCTUnwrap(toggle.value as? String)
+        XCTAssertTrue(["0", "1"].contains(old))
+        // A Form may report the entire row as the switch. Tap the trailing control.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        let expected = old == "1" ? "0" : "1"
+        let changed = app.switches.matching(identifier: "clockFormat")
+            .matching(NSPredicate(format: "value == %@", expected)).firstMatch
+        XCTAssertTrue(changed.waitForExistence(timeout: 8))
+        XCTAssertEqual(toggle.value as? String, expected)
     }
 
     func testPalette() {
