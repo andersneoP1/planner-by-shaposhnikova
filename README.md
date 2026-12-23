@@ -10,6 +10,8 @@
 
 Открыть [сборки iPhone IPA](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/workflows/iphone.yml), выбрать успешный запуск и скачать артефакт **Luma-Sideloadly**. Распаковать ZIP и подписать файл `Luma.ipa` в Sideloadly локально. Нужен iPhone с iOS 26+. Сборка для личного тестирования использует локальные данные без iCloud, виджетов и Live Activities.
 
+[Пошаговая инструкция для Sideloadly](Documentation/SIDELOADLY.md) включает проверку файла, первую установку и продление подписи.
+
 ## Первый запуск
 
 На Mac открыть [Luma.xcodeproj](Luma.xcodeproj), выбрать схему Luma и симулятор iPhone с iOS 26 или новее. Использовать Run и затем Product → Test. При изменении структуры проекта обновить [project.yml](project.yml) и выполнить `xcodegen generate`.
@@ -19,7 +21,7 @@
 ## Карта проекта
 
 - [Текущий статус и ближайшие действия](IMPLEMENTATION_STATUS.md) · [план](ROADMAP.md) · [изменения](CHANGELOG.md)
-- [спецификация](Documentation/PRODUCT_SPECIFICATION.md) · [дизайн](Documentation/DESIGN_SYSTEM.md)
+- [Спецификация](Documentation/PRODUCT_SPECIFICATION.md) · [дизайн](Documentation/DESIGN_SYSTEM.md)
 - [Архитектура](Documentation/ARCHITECTURE.md) · [схема данных](Documentation/DATABASE_SCHEMA.md) · [UML](Documentation/UML_DIAGRAMS.md)
 - [Сценарии для демонстрации](Documentation/USER_FLOWS.md) · [формулы](Documentation/ANALYTICS_FORMULAS.md) · [проверки](Documentation/TESTING.md)
 - [Настройка iCloud и виджетов](Documentation/ICLOUD_SETUP.md) · [безопасность](Documentation/SECURITY.md) · [приватность](Documentation/PRIVACY_POLICY.md)
