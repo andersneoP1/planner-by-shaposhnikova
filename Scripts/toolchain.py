@@ -2,6 +2,7 @@
 import glob
 import json
 import os
+import plistlib
 import re
 import subprocess
 import sys
@@ -21,17 +22,26 @@ if sys.argv[1] in ("xcode", "iphone"):
     for app in glob.glob("/Applications/Xcode*.app"):
         if re.search(r"beta|preview|rc", app, re.I):
             continue
-        path = app + "/Contents/Developer"
+        path = os.path.realpath(app)
+        if re.search(r"beta|preview|rc", path, re.I):
+            continue
+        try:
+            with open(path + "/Contents/Info.plist", "rb") as info:
+                xcode = version(plistlib.load(info)["CFBundleShortVersionString"])
+            if xcode >= (26,):
+                found.append((xcode, path + "/Contents/Developer"))
+        except (OSError, KeyError, plistlib.InvalidFileException):
+            continue
+    for _, path in sorted(set(found), reverse=True):
         try:
             sdk = version(run("xcrun", "--sdk", sdk_name, "--show-sdk-version", DEVELOPER_DIR=path))
-            xcode = version(run("xcodebuild", "-version", DEVELOPER_DIR=path).splitlines()[0])
-            if sdk >= (26,) and xcode >= (26,):
-                found.append((sdk, xcode, path))
+            if sdk >= (26,):
+                print(path)
+                break
         except subprocess.CalledProcessError:
             continue
-    if not found:
+    else:
         sys.exit("Install a stable Xcode with iOS 26+ SDK")
-    print(max(found)[2])
 else:
     devices = json.loads(run("xcrun", "simctl", "list", "devices", "available", "-j"))["devices"]
     phones = [(version(runtime.split("iOS-")[-1]), d["name"], d["udid"])

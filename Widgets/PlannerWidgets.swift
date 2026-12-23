@@ -60,6 +60,10 @@ struct Provider: TimelineProvider {
 
 struct DayWidget: Widget {
     let style: WidgetStyle
+
+    init() { self.init(style: .tasks) }
+    init(style: WidgetStyle) { self.style = style }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "planner." + style.rawValue, provider: Provider()) { snapshot in
             WidgetBody(entry: snapshot, style: style)
