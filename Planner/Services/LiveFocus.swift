@@ -1,7 +1,8 @@
 import ActivityKit
 import Foundation
 
-@MainActor enum LiveFocus {
+// Receive only a Sendable clock snapshot. Activity handles stay on the same executor as ActivityKit updates.
+enum LiveFocus {
     static func update(_ clock: FocusClock, canStart: Bool) async throws {
         guard Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities") as? Bool == true else { return }
         let running = Activity<FocusAttributes>.activities
