@@ -5,6 +5,7 @@
 - Добавлен отдельный GitHub Actions workflow для сборки iPhone без сертификатов, проверки платформы arm64, упаковки IPA и вычисления SHA-256.
 - Добавлена [инструкция по установке](Documentation/SIDELOADLY.md). Предусмотрена локальная подпись с помощью Sideloadly.
 - Исправлены инициализация виджетов и работа с объектами ActivityKit при строгой проверке конкурентности Swift 6.
+- Доставка системных уведомлений в SwiftUI перенесена на главную очередь. Для тестирования с Windows доступна [сборка 7](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51314588018).
 - В Xcode 26.6 собрана [первая тестовая IPA для iPhone](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51304180609). На Windows повторно проверены платформа iOS, ресурсы и контрольные суммы.
 
 ## 1.0.0 · подготовка первой сборки · 23 декабря 2026
