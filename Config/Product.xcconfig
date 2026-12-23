@@ -1,0 +1,10 @@
+APP_NAME = Luma
+APP_ID = org.example.luma
+APP_SCHEME = luma
+CLOUD_CONTAINER = iCloud.$(APP_ID)
+SHARED_GROUP = group.$(APP_ID)
+CLOUD_CAPABLE = NO
+GROUP_CAPABLE = NO
+APP_ENTITLEMENTS =
+WIDGET_ENTITLEMENTS =
+#include? "Local.xcconfig"

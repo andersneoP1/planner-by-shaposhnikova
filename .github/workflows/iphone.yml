@@ -1,0 +1,51 @@
+name: iPhone IPA
+"on":
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "Documentation/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Luma for Sideloadly
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check project and resources
+        run: python3 Scripts/audit.py
+      - name: Build and verify iPhone package
+        run: bash Scripts/iphone.sh
+      - name: Upload unsigned IPA
+        id: ipa
+        uses: actions/upload-artifact@v7
+        with:
+          name: Luma-Sideloadly
+          path: |
+            Exports/Luma.ipa
+            Exports/Luma.ipa.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Write download instructions
+        env:
+          DOWNLOAD: ${{ steps.ipa.outputs.artifact-url }}
+        run: |
+          {
+            echo "## Luma · iPhone · iOS 26+"
+            echo "[Download Luma-Sideloadly.zip]($DOWNLOAD), extract Luma.ipa and sign it locally with Sideloadly."
+            echo "This build uses local storage without iCloud, widgets or Live Activities."
+            echo
+            cat Exports/Luma.ipa.sha256
+          } >> "$GITHUB_STEP_SUMMARY"

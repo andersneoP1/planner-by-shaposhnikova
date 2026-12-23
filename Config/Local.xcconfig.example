@@ -1,0 +1,6 @@
+APP_ID = com.yourdomain.luma
+DEVELOPMENT_TEAM = YOUR_TEAM
+GROUP_CAPABLE = YES
+CLOUD_CAPABLE = YES
+APP_ENTITLEMENTS = Config/Cloud.entitlements
+WIDGET_ENTITLEMENTS = Config/Group.entitlements

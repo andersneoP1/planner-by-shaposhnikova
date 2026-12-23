@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="TestResults" errors="0" tests="24" failures="0" skipped="0" time="0.022339901">
+    <testcase classname="PlannerCoreTests" name="leapDayReturns()" time="0.0081302" />
+    <testcase classname="PlannerCoreTests" name="pomodoroCyclesAndPartialStop()" time="0.0016556" />
+    <testcase classname="PlannerCoreTests" name="externalEditsDoNotGetOverwritten()" time="0.0020159" />
+    <testcase classname="PlannerCoreTests" name="roundTrip()" time="0.0025132" />
+    <testcase classname="PlannerCoreTests" name="analyticsSeparatesPlanAndActivity()" time="0.0067394" />
+    <testcase classname="PlannerCoreTests" name="moveAcrossDSTPreservesPositiveDuration()" time="0.0015712" />
+    <testcase classname="PlannerCoreTests" name="persistenceIndexExcludesLocalPreferences()" time="0.0019501" />
+    <testcase classname="PlannerCoreTests" name="goalLinkAndRemoval()" time="0.0017797" />
+    <testcase classname="PlannerCoreTests" name="invalidImport()" time="0.0033768" />
+    <testcase classname="PlannerCoreTests" name="csvAndMarkdown()" time="0.0024697" />
+    <testcase classname="PlannerCoreTests" name="legacyMigration()" time="0.0024304" />
+    <testcase classname="PlannerCoreTests" name="completedDaysAreIndependentAcrossSeries()" time="0.0148989" />
+    <testcase classname="PlannerCoreTests" name="replacingOrRemovingReminderRebuildsQueue()" time="0.018745401" />
+    <testcase classname="PlannerCoreTests" name="notificationBudgetAndFocus()" time="0.008208" />
+    <testcase classname="PlannerCoreTests" name="customRuleAndCutoff()" time="0.0094195" />
+    <testcase classname="PlannerCoreTests" name="reminderReconciliation()" time="0.021874501" />
+    <testcase classname="PlannerCoreTests" name="focusRestoration()" time="0.002551" />
+    <testcase classname="PlannerCoreTests" name="weekdayScheduleSkipsWeekend()" time="0.008683" />
+    <testcase classname="PlannerCoreTests" name="taskLifecycle()" time="0.0060694" />
+    <testcase classname="PlannerCoreTests" name="fullYearAndQuarter()" time="0.0132957" />
+    <testcase classname="PlannerCoreTests" name="inboxAndSort()" time="0.0031488" />
+    <testcase classname="PlannerCoreTests" name="weekStartAndZone()" time="0.002117" />
+    <testcase classname="PlannerCoreTests" name="themeColorsRemainReadable()" time="0.0017623" />
+    <testcase classname="PlannerCoreTests" name="recurrence()" time="0.0022918" />
+  </testsuite>
+</testsuites>

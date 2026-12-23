@@ -1,0 +1,152 @@
+import SwiftUI
+
+struct TodayView: View {
+    @Environment(Planner.self) private var app
+    @Environment(\.palette) private var p
+    var body: some View {
+        let day = app.selected
+        let c = app.calendar
+        let today = c.isDate(day, inSameDayAs: app.now)
+        let tasks = app.book.active(.task).filter { $0.scheduled(day, c) }.sorted {
+            ($0.date ?? day) < ($1.date ?? day)
+        }
+        let total = tasks.count
+        let done = tasks.filter(\.done).count
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: p.gap + 5) {
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text(app.prefs.format(day, "day").capitalized).font(.subheadline.weight(.medium))
+                            .foregroundStyle(p.muted)
+                        Text(greeting).font(.largeTitle.weight(.bold)).tracking(-0.7)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    .padding(.top, 5)
+                    WeekStrip(day: day)
+                    HStack(spacing: 22) {
+                        ProgressRing(value: Double(done) / Double(max(1, total)))
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(
+                                localized(
+                                    total == 0
+                                        ? "openDay"
+                                        : total == done ? "allDone" : total - done > 9 ? "busyDay" : "dayProgress")
+                            )
+                            .font(.headline)
+                            Text(
+                                "\(localized("completed")) \(done) · "
+                                    + String.localizedStringWithFormat(
+                                        localized("%lld tasks left"), Int64(total - done))
+                            )
+                            .font(.subheadline).foregroundStyle(p.muted)
+                        }
+                    }.padding(.vertical, 7).surface()
+                    if total == 0 {
+                        Button(localized("Add a task"), systemImage: "plus") { app.create(.task, date: day) }
+                            .buttonStyle(.bordered).controlSize(.large)
+                    }
+                    ForEach(app.prefs.order.filter { !app.prefs.hidden.contains($0) }, id: \.self) { part in
+                        section(part, tasks: tasks, today: today)
+                    }
+                    Button(localized("Customize"), systemImage: "slider.horizontal.3") { app.sheet = .customize }
+                        .font(.subheadline).frame(minHeight: 44)
+                }.padding(.horizontal, Layout.gutter).padding(.bottom, 28)
+            }
+            .background(p.background)
+            .safeAreaInset(edge: .bottom, alignment: .trailing) {
+                GlassToolbar(date: day).padding(.trailing, Layout.gutter).padding(.bottom, 6)
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if today {
+                        Image(systemName: "sun.max.fill").foregroundStyle(p.accent).accessibilityLabel(Product.name)
+                    } else {
+                        Button(localized("today")) { app.selected = app.now }
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(localized("Search"), systemImage: "magnifyingglass") { app.sheet = .search }
+                }
+            }
+        }
+    }
+
+    private var greeting: String {
+        let hour = app.calendar.component(.hour, from: app.now)
+        let hello = localized(hour < 12 ? "helloMorning" : hour < 18 ? "helloDay" : "helloEvening")
+        return app.prefs.name.clean.isEmpty ? hello : hello + ", " + app.prefs.name
+    }
+
+    @ViewBuilder private func section(_ part: HomeSection, tasks: [Item], today: Bool) -> some View {
+        let c = app.calendar
+        let day = app.selected
+        let overdue = app.book.tasks(.overdue, now: app.now)
+        let high = tasks.filter { $0.task.priority == .high && !$0.done }
+        switch part {
+        case .tasks:
+            let regular = tasks.filter { item in
+                (app.prefs.hidden.contains(.important) || !high.contains(where: { $0.id == item.id }))
+                    && (!today || app.prefs.hidden.contains(.overdue) || !item.late(app.now, c))
+            }
+            rows("tasks", regular)
+        case .important:
+            rows("important", high.filter { !today || app.prefs.hidden.contains(.overdue) || !$0.late(app.now, c) })
+        case .overdue:
+            if today { rows("overdue", overdue) }
+        case .agenda:
+            let local = app.book.active(.event).filter {
+                $0.scheduled(day, c) && (!today || ($0.end ?? .distantFuture) > app.now)
+            }
+            let outside = app.events.on(day, c).filter { !today || $0.end > app.now }
+            if !local.isEmpty || !outside.isEmpty {
+                SectionHeader("agenda")
+                VStack(spacing: 10) {
+                    ForEach(local.sorted { ($0.date ?? day) < ($1.date ?? day) }) { TaskRow(item: $0, showDate: false) }
+                    ForEach(outside) { OutsideRow(event: $0) }
+                }.surface()
+            }
+        case .habits:
+            let habits = app.book.active(.habit).filter { $0.scheduled(day, c) }
+            if !habits.isEmpty {
+                SectionHeader("habits")
+                VStack(spacing: 16) { ForEach(habits) { HabitCard(item: $0, day: day) } }.surface()
+            }
+        case .goals:
+            let goals = app.book.active(.goal).filter { app.book.fraction($0) < 1 }
+            if !goals.isEmpty {
+                SectionHeader("goals")
+                ForEach(goals) { GoalCard(item: $0).surface() }
+            }
+        case .summary:
+            let seconds = app.book.sessions.filter { $0.phase == .work && c.isDate($0.finish, inSameDayAs: day) }
+                .reduce(0) { $0 + $1.seconds }
+            Button {
+                app.sheet = .focus
+            } label: {
+                HStack {
+                    Label(localized("focus"), systemImage: "timer")
+                    Spacer()
+                    Text("\(seconds / 60) \(localized("min"))").font(.headline.monospacedDigit())
+                    Image(systemName: "chevron.right").font(.caption)
+                }.surface()
+            }.buttonStyle(.plain)
+        case .review:
+            if c.startOfDay(for: day) <= app.now {
+                Button {
+                    if let entry = app.book.active(.journal).first(where: { $0.scheduled(day, c) }) {
+                        app.open(entry)
+                    } else {
+                        app.create(.journal, date: day)
+                    }
+                } label: {
+                    Label(localized("review"), systemImage: "moon.stars").frame(minHeight: 44)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func rows(_ key: String, _ values: [Item]) -> some View {
+        if !values.isEmpty { SectionHeader(key, count: values.count); TaskCard(items: values) }
+    }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="TestResults" errors="0" tests="24" failures="0" skipped="0" time="0.0178168">
+    <testcase classname="PlannerCoreTests" name="notificationBudgetAndFocus()" time="0.0064859" />
+    <testcase classname="PlannerCoreTests" name="invalidImport()" time="0.0025947" />
+    <testcase classname="PlannerCoreTests" name="analyticsSeparatesPlanAndActivity()" time="0.0069644" />
+    <testcase classname="PlannerCoreTests" name="pomodoroCyclesAndPartialStop()" time="0.0015068" />
+    <testcase classname="PlannerCoreTests" name="persistenceIndexExcludesLocalPreferences()" time="0.0020439" />
+    <testcase classname="PlannerCoreTests" name="legacyMigration()" time="0.0028087" />
+    <testcase classname="PlannerCoreTests" name="inboxAndSort()" time="0.0014756" />
+    <testcase classname="PlannerCoreTests" name="recurrence()" time="0.0016462" />
+    <testcase classname="PlannerCoreTests" name="fullYearAndQuarter()" time="0.0093297" />
+    <testcase classname="PlannerCoreTests" name="moveAcrossDSTPreservesPositiveDuration()" time="0.0014673" />
+    <testcase classname="PlannerCoreTests" name="roundTrip()" time="0.0031951" />
+    <testcase classname="PlannerCoreTests" name="weekdayScheduleSkipsWeekend()" time="0.0068488" />
+    <testcase classname="PlannerCoreTests" name="customRuleAndCutoff()" time="0.0079231" />
+    <testcase classname="PlannerCoreTests" name="themeColorsRemainReadable()" time="0.0016849" />
+    <testcase classname="PlannerCoreTests" name="csvAndMarkdown()" time="0.0019723" />
+    <testcase classname="PlannerCoreTests" name="leapDayReturns()" time="0.0056584" />
+    <testcase classname="PlannerCoreTests" name="taskLifecycle()" time="0.0054251" />
+    <testcase classname="PlannerCoreTests" name="goalLinkAndRemoval()" time="0.0016254" />
+    <testcase classname="PlannerCoreTests" name="replacingOrRemovingReminderRebuildsQueue()" time="0.0149711" />
+    <testcase classname="PlannerCoreTests" name="externalEditsDoNotGetOverwritten()" time="0.0017501" />
+    <testcase classname="PlannerCoreTests" name="weekStartAndZone()" time="0.0017858" />
+    <testcase classname="PlannerCoreTests" name="focusRestoration()" time="0.0017513" />
+    <testcase classname="PlannerCoreTests" name="completedDaysAreIndependentAcrossSeries()" time="0.0121937" />
+    <testcase classname="PlannerCoreTests" name="reminderReconciliation()" time="0.0171549" />
+  </testsuite>
+</testsuites>
