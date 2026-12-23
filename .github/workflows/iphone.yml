@@ -5,26 +5,29 @@ name: iPhone IPA
     paths-ignore:
       - "**/*.md"
       - "Documentation/**"
+      - "Tests/**"
+      - "UITests/**"
+      - ".github/workflows/ios.yml"
   workflow_dispatch:
     inputs:
       runner:
         description: macOS image with stable Xcode 26 or newer
         required: true
         type: choice
-        default: macos-15
-        options: [macos-15, macos-26]
+        default: macos-26-intel
+        options: [macos-26-intel, macos-26, macos-15]
 
 permissions:
   contents: read
 
 concurrency:
-  group: iphone-${{ github.ref }}
+  group: iphone-${{ github.ref }}-${{ inputs.runner || 'macos-26-intel' }}
   cancel-in-progress: true
 
 jobs:
   package:
     name: Luma for Sideloadly
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6

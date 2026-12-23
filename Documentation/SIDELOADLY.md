@@ -4,7 +4,7 @@
 
 ## Получить IPA
 
-1. Войти в GitHub, открыть [запуски iPhone IPA](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/workflows/iphone.yml) и выбрать успешный запуск для main. Владелец также может запустить workflow через Run workflow и выбрать macos-15 или macos-26. В обоих случаях сценарий выбирает установленный стабильный Xcode с iOS SDK 26+.
+1. Войти в GitHub, открыть [запуски iPhone IPA](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/workflows/iphone.yml) и выбрать успешный запуск для main. Владелец также может запустить workflow через Run workflow и выбрать macos-26-intel, macos-26 или macos-15. Во всех случаях сценарий выбирает установленный стабильный Xcode с iOS SDK 26+ и собирает приложение arm64 для устройства.
 2. В разделе Artifacts скачать **Luma-Sideloadly**. Распаковать ZIP в отдельную папку. Внутри находятся `Luma.ipa` и файл контрольной суммы. Сам IPA распаковывать не нужно. Срок хранения артефакта установлен на 14 дней.
 3. При желании открыть PowerShell в папке с распакованными файлами и сверить контрольную сумму. Можно дополнительно сравнить её с итогом сборки в GitHub Actions.
 
