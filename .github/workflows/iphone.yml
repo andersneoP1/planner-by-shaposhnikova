@@ -7,6 +7,7 @@ name: iPhone IPA
       - "Documentation/**"
       - "Tests/**"
       - "UITests/**"
+      - "Scripts/ci.sh"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
     inputs:

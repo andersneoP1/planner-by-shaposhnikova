@@ -16,7 +16,7 @@
 
 На Mac открыть [Luma.xcodeproj](Luma.xcodeproj), выбрать схему Luma и симулятор iPhone с iOS 26 или новее. Использовать Run и затем Product → Test. При изменении структуры проекта обновить [project.yml](project.yml) и выполнить `xcodegen generate`.
 
-Для повторения сценария CI на Mac с установленным XcodeGen выполнить `bash Scripts/ci.sh`. Локальные команды без iOS SDK приведены в [руководстве по сборке](Documentation/BUILD_GUIDE.md).
+Для повторения сценария CI на Mac выполнить `bash Scripts/ci.sh`. Локальные команды без iOS SDK приведены в [руководстве по сборке](Documentation/BUILD_GUIDE.md).
 
 ## Карта проекта
 
