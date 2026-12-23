@@ -1,6 +1,7 @@
 import SwiftUI
 import EventKit
 import CoreData
+import Combine
 
 @main
 struct PlannerApp: App {
@@ -22,6 +23,11 @@ struct Root: View {
     @Environment(\.scenePhase) private var phase
     @SceneStorage("selectedPage") private var saved = Page.today.rawValue
     @State private var reloadTask: Task<Void, Never>?
+
+    // Store notifications can arrive on the saving actor. Deliver them on the UI queue before SwiftUI observes them.
+    private func notifications(_ name: Notification.Name) -> some Publisher<Notification, Never> {
+        NotificationCenter.default.publisher(for: name).receive(on: DispatchQueue.main)
+    }
 
     var body: some View {
         @Bindable var model = app
@@ -93,10 +99,10 @@ struct Root: View {
         }
         .onChange(of: app.selected) { _, day in app.events.reload(day, prefs: app.prefs) }
         .onOpenURL { url in Task { await app.route(url) } }
-        .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in
+        .onReceive(notifications(.EKEventStoreChanged)) { _ in
             app.events.reload(app.selected, prefs: app.prefs, force: true)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)) { _ in
+        .onReceive(notifications(.NSPersistentStoreRemoteChange)) { _ in
             guard app.usesCloud else { return }
             reloadTask?.cancel()
             reloadTask = Task {
@@ -104,7 +110,7 @@ struct Root: View {
                 await app.refresh()
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+        .onReceive(notifications(UIApplication.significantTimeChangeNotification)) { _ in
             Task { await app.refresh() }
         }
     }

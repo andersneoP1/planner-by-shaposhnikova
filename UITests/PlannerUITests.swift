@@ -42,7 +42,14 @@ final class PlannerUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         // SwiftUI exposes the whole row label, including an optional date, on its edit button.
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Read")).firstMatch)
-        typeTitle(" more", app: app)
+        let title = app.textFields["title"].firstMatch
+        tap(title)
+        XCTAssertEqual(title.value as? String, "Read")
+        // Focus may initially place the caret before the first letter. Move it after the short title.
+        title.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        title.typeText(" more")
+        XCTAssertEqual(title.value as? String, "Read more")
+        tap(app.buttons["save"])
         let completion = app.buttons["complete.Read more"]
         tap(completion)
         let reopened = app.buttons.matching(NSPredicate(format: "label == %@", "Reopen Read more")).firstMatch
