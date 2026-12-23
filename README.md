@@ -4,7 +4,7 @@
 
 Нативный ежедневник для iPhone с iOS 26+. План дня, календарь, задачи, привычки, цели, заметки, защищаемый дневник, Pomodoro и графики активности. Локальная работа без регистрации. Интерфейс на русском и английском языках.
 
-**Версия 1.0.0 для личного тестирования.** [Сборка № 7 для iPhone](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51314588018) прошла проверку упаковки и контрольной суммы. Пройдены 24 теста ядра в Debug и Release. Подробности и границы проверки приведены в [протоколе](Documentation/TESTING.md).
+**Версия 1.0.0 для личного тестирования.** [Сборка № 7 для iPhone](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51314588018) прошла проверку упаковки и контрольной суммы. [Все 33 теста прошли на симуляторе iPhone Air с iOS 26.5](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51314588104/attempts/2). Подробности и границы проверки приведены в [протоколе](Documentation/TESTING.md).
 
 ## Экраны приложения
 
