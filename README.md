@@ -4,16 +4,20 @@
 
 Нативный ежедневник для iPhone с iOS 26+. План дня, календарь, задачи, привычки, цели, заметки, защищаемый дневник, Pomodoro и графики активности. Локальная работа без регистрации. Интерфейс на русском и английском языках.
 
-**Версия 1.0.0 для личного тестирования.** [Сборка № 7 для iPhone](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51314588018) прошла проверку упаковки и контрольной суммы. [Все 33 теста прошли на симуляторе iPhone Air с iOS 26.5](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51314588104/attempts/2). Подробности и границы проверки приведены в [протоколе](Documentation/TESTING.md).
+**Версия 1.0.0 для личного тестирования.** [Сборка № 13 для iPhone](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51955944806) прошла проверку упаковки и контрольной суммы. [Пройдены все 38 тестов, включая проверку интерфейса на iPhone Air с iOS 26.5 в симуляторе](https://github.com/andersneoP1/planner-by-shaposhnikova/actions/runs/51955938742). Подробности и границы проверки приведены в [протоколе](Documentation/TESTING.md).
+
+В оформлении сочетаются тёплый оттенок бумаги, сиреневые акварельные пятна и заголовки Noto Serif Display. Для 20 мест в приложении подобраны [отдельные иллюстрации](Documentation/DESIGN_SYSTEM.md). При открытии экрана «Сегодня» справа от приветствия раскрывается пион.
 
 ## Экраны приложения
 
 <p>
-  <img src="Documentation/Preview/Today.png" alt="Экран Сегодня с задачей и прогрессом дня" width="246">
-  <img src="Documentation/Preview/Task.png" alt="Редактор задачи с датой, повторами и приоритетом" width="246">
+  <img src="Documentation/Preview/Today.png" alt="Экран «Сегодня» после раскрытия пиона" width="208">
+  <img src="Documentation/Preview/Calendar.png" alt="Месяц в календаре" width="208">
+  <img src="Documentation/Preview/Task.png" alt="Редактор задачи с датой, повторами и приоритетом" width="208">
+  <img src="Documentation/Preview/Dark.png" alt="Экран «Сегодня» в тёмной теме" width="208">
 </p>
 
-Кадры из записи iOS Simulator во время автоматической проверки. Тест использует английский интерфейс и изолированные данные.
+Снимки из автоматических тестов на симуляторе iPhone Air. На них показаны русский и английский интерфейсы с тестовыми данными.
 
 ## Установка на iPhone с Windows
 
