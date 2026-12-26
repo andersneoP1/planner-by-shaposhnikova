@@ -161,8 +161,11 @@ private struct DaySummary: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text(localized("openDay")).font(Layout.heading).foregroundStyle(p.ink)
-                    Button(localized("Add a task"), systemImage: "plus") { app.create(.task, date: day) }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
+                    Button {
+                        app.create(.task, date: day)
+                    } label: {
+                        Label(localized("Add a task"), systemImage: "plus").foregroundStyle(p.onAccent)
+                    }.buttonStyle(.borderedProminent).controlSize(.large)
                 }
             } else {
                 ProgressRing(value: Double(done) / Double(total))

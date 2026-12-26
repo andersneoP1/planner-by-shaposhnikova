@@ -37,7 +37,7 @@ struct Onboarding: View {
                         withAnimation(reduced || !app.prefs.motion ? nil : Layout.motion) { page += 1 }
                     }
                 } label: {
-                    Text(localized(page == 3 ? "Start" : "Next")).font(.headline)
+                    Text(localized(page == 3 ? "Start" : "Next")).font(.headline).foregroundStyle(p.onAccent)
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }.buttonStyle(.borderedProminent).controlSize(.large)
                     .frame(maxWidth: 520).padding(.horizontal, 24).padding(.vertical, 12)

@@ -63,11 +63,15 @@ final class PlannerUITests: XCTestCase {
         let title = app.textFields["title"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 8))
         capture("10-Editor")
-        tap(title)
         XCTAssertEqual(title.value as? String, "Read")
-        // Focus may initially place the caret before the first letter. Move it after the short title.
+        // Focus at the end in one tap; a second tap can open the system edit menu.
         title.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
         title.typeText(" more")
+        // Wait for the accessibility snapshot to include the edit before requesting a save.
+        let changed = app.textFields.matching(identifier: "title")
+            .matching(NSPredicate(format: "value == %@", "Read more")).firstMatch
+        XCTAssertTrue(changed.waitForExistence(timeout: 20))
         XCTAssertEqual(title.value as? String, "Read more")
         tap(app.buttons["save"])
         let completion = app.buttons["complete.Read more"]

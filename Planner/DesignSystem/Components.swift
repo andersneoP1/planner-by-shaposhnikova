@@ -202,7 +202,8 @@ struct QuickAddButton: View {
         let add = Button {
             app.create(kind, date: date)
         } label: {
-            Image(systemName: "plus").font(.title2.weight(.semibold)).frame(width: 50, height: 50)
+            Image(systemName: "plus").font(.title2.weight(.semibold)).foregroundStyle(p.onAccent)
+                .frame(width: 50, height: 50)
         }.accessibilityLabel(localized("Add") + " · " + localized(kind.rawValue)).accessibilityIdentifier("quickAdd")
         Group {
             if p.glass == .off {

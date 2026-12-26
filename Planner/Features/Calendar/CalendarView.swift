@@ -199,7 +199,8 @@ private struct SectionHeaderDate: View {
     @Environment(Planner.self) var app
     var body: some View {
         HStack {
-            Text(app.prefs.format(date, "day").capitalized).font(Layout.subheading)
+            let label = app.prefs.format(date, "day")
+            Text(label.prefix(1).uppercased() + String(label.dropFirst())).font(Layout.subheading)
             Spacer()
             Button(localized("Add"), systemImage: "plus.circle") { app.create(.task, date: date) }.labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
