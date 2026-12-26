@@ -8,12 +8,17 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                PageHeading(title: localized("profile"), motif: .cosmos).titleRow()
                 Section {
-                    TextField(localized("Name"), text: app.pref(\.name)).accessibilityIdentifier("profileName")
+                    HStack(spacing: 12) {
+                        TintedSymbol(symbol: "person")
+                        TextField(localized("Name"), text: app.pref(\.name))
+                            .font(Layout.heading).accessibilityIdentifier("profileName")
+                    }
                     Picker(localized("Language"), selection: app.pref(\.language)) {
                         ForEach(Language.allCases, id: \.self) { Text(localized($0.rawValue)).tag($0) }
                     }
-                }
+                }.paperRow()
                 Section {
                     NavigationLink {
                         ThemesView()
@@ -38,17 +43,17 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("calendarSettings")
                     NavigationLink {
-                        Form { FocusSettingsFields() }.navigationTitle(localized("focus"))
+                        Form { FocusSettingsFields() }.notebook(.eucalyptus).journalTitle(localized("focus"))
                     } label: {
                         Label(localized("focus"), systemImage: "timer")
                     }
-                }
+                }.paperRow()
                 Section(localized("Accessibility")) {
                     Toggle(localized("Haptics"), isOn: app.pref(\.haptics)).accessibilityIdentifier("haptics")
                     Toggle(localized("Motion"), isOn: app.pref(\.motion))
                     Toggle(localized("Contrast"), isOn: app.pref(\.theme.contrast))
                     Text(localized("accessHint")).font(.footnote).foregroundStyle(p.muted)
-                }
+                }.paperRow()
                 Section {
                     NavigationLink {
                         SecurityView()
@@ -61,18 +66,19 @@ struct SettingsView: View {
                         Label(localized("Data"), systemImage: "externaldrive")
                     }
                     CloudSwitch()
-                }
+                }.paperRow()
                 Section {
                     Button(localized("Introduction")) { app.onboarding = true }
                     NavigationLink(localized("Privacy")) {
-                        ScrollView { Text(localized("policyText")).padding(Layout.gutter) }.navigationTitle(
-                            localized("Privacy"))
+                        ScrollView { Text(localized("policyText")).padding(Layout.gutter) }
+                            .notebook(.blue).journalTitle(localized("Privacy"))
                     }
                     LabeledContent(Product.name, value: Product.setting("CFBundleShortVersionString"))
                     Button(localized("Reset settings"), role: .destructive) { reset = true }
-                }
+                }.paperRow()
             }
-            .navigationTitle(localized("profile"))
+            .notebook(.cosmos)
+            .journalTitle(localized("profile"), brand: true)
             .confirmationDialog(localized("resetPrompt"), isPresented: $reset, titleVisibility: .visible) {
                 Button(localized("Reset settings"), role: .destructive) {
                     app.change { book in
@@ -100,14 +106,14 @@ struct SecurityView: View {
                     Button(localized("Lock"), systemImage: "lock") { app.unlocked = false }
                 }
                 Text(localized("lockHint")).font(.footnote)
-            }
+            }.paperRow()
             if Product.group != nil {
                 Section(localized("Widgets")) {
                     Toggle(localized("Widget titles"), isOn: app.pref(\.widgetTitles))
                     Text(localized("widgetPrivacy")).font(.footnote)
-                }
+                }.paperRow()
             }
-        }.navigationTitle(localized("Security"))
+        }.notebook(.blue).journalTitle(localized("Security"))
     }
 
     private func protection(_ key: String, _ path: WritableKeyPath<UserPreferences, Bool>) -> some View {
@@ -147,10 +153,10 @@ struct HomeSettings: View {
                                 }
                             }
                         }))
-            }.onMove { from, to in app.change { $0.prefs.order.move(fromOffsets: from, toOffset: to) } }
+            }.onMove { from, to in app.change { $0.prefs.order.move(fromOffsets: from, toOffset: to) } }.paperRow()
         }
         .environment(\.editMode, .constant(.active))
-        .navigationTitle(localized("Home screen")).navigationBarTitleDisplayMode(.inline)
+        .notebook().journalTitle(localized("Home screen"))
     }
 }
 
@@ -183,9 +189,9 @@ struct CalendarSettings: View {
     @Environment(Planner.self) var app
     var body: some View {
         Form {
-            WeekStart(value: app.pref(\.firstDay))
-            Toggle(localized("24 hour"), isOn: app.pref(\.hours24)).accessibilityIdentifier("clockFormat")
-            Toggle(localized("Numeric dates"), isOn: app.pref(\.numericDates))
+            WeekStart(value: app.pref(\.firstDay)).paperRow()
+            Toggle(localized("24 hour"), isOn: app.pref(\.hours24)).accessibilityIdentifier("clockFormat").paperRow()
+            Toggle(localized("Numeric dates"), isOn: app.pref(\.numericDates)).paperRow()
             Section(localized("Apple Calendar")) {
                 Toggle(
                     localized("Show events"),
@@ -217,8 +223,8 @@ struct CalendarSettings: View {
                                 }
                             }))
                 }
-            }
-        }.navigationTitle(localized("Calendars"))
+            }.paperRow()
+        }.notebook(.blue).journalTitle(localized("Calendars"))
     }
 }
 
@@ -261,11 +267,11 @@ struct NotificationSettings: View {
                 }
             } footer: {
                 Text(localized("notificationLimit"))
-            }
+            }.paperRow()
             if app.prefs.alerts.contains(.morning) { timePicker("morning", app.pref(\.morning)) }
             if app.prefs.alerts.contains(.evening) { timePicker("evening", app.pref(\.evening)) }
         }
-        .navigationTitle(localized("Reminders"))
+        .notebook(.meadow).journalTitle(localized("Reminders"))
         .task(id: phase) {
             if phase == .active {
                 denied = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied

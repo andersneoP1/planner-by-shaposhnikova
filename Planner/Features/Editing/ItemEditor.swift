@@ -33,8 +33,11 @@ struct ItemEditor: View {
     var body: some View {
         Form {
             Section {
-                TextField(localized("Title"), text: $draft.title, axis: .vertical)
-                    .font(Layout.heading).accessibilityIdentifier("title")
+                HStack(spacing: 10) {
+                    TextField(localized("Title"), text: $draft.title, axis: .vertical)
+                        .font(Layout.heading).accessibilityIdentifier("title")
+                    BotanicalArt(motif: Botanical.page(for: draft.kind)).frame(width: 48)
+                }
                 if draft.kind == .note {
                     Toggle(localized("Pin"), isOn: $draft.note.pinned)
                     Toggle(localized("Preview"), isOn: $preview)
@@ -50,7 +53,7 @@ struct ItemEditor: View {
                 }
                 if autosaved && !app.pendingSave { Label(localized("Saved"), systemImage: "checkmark").font(.caption) }
                 if draft.title.count > 500 { Text(localized("titleLimit")).foregroundStyle(.secondary) }
-            }
+            }.paperRow()
             if draft.kind != .note { ScheduleFields(item: $draft) }
             switch draft.kind {
             case .task: TaskFields(item: $draft)
@@ -101,7 +104,7 @@ struct ItemEditor: View {
                         localized("Color"), selection: $draft.color.paint(app.prefs.theme.accent),
                         supportsOpacity: false)
                     if draft.color != nil { Button(localized("Use default")) { draft.color = nil } }
-                }
+                }.paperRow()
             }
             if [.note, .journal, .task].contains(draft.kind) {
                 PhotoFields(photos: $draft.photos, working: $photoBusy)
@@ -113,10 +116,11 @@ struct ItemEditor: View {
                         submit()
                     }.disabled(!valid)
                     Button(localized("Delete"), systemImage: "trash", role: .destructive) { deleting = true }
-                }
+                }.paperRow()
             }
         }
-        .navigationTitle(localized(draft.kind.rawValue)).navigationBarTitleDisplayMode(.inline)
+        .notebook(Botanical.page(for: draft.kind))
+        .journalTitle(localized(draft.kind.rawValue))
         .navigationDestination(isPresented: $organizers) { OrganizeView() }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -225,6 +229,6 @@ struct Checklist: View {
                 }.padding(.leading, CGFloat(row.level * 14))
             }.onDelete { rows.remove(atOffsets: $0) }.onMove { rows.move(fromOffsets: $0, toOffset: $1) }
             Button(localized("Add"), systemImage: "plus") { rows.append(Subtask()) }
-        }
+        }.paperRow()
     }
 }

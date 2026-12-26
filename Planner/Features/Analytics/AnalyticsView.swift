@@ -25,7 +25,8 @@ struct AnalyticsView: View {
             book: app.book, range: range, unlocked: app.unlocked, minute: Int(app.now.timeIntervalSince1970 / 60))
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: p.gap + 6) {
+                LazyVStack(alignment: .leading, spacing: p.gap) {
+                    PageHeading(title: localized("progress"), motif: .meadow)
                     ScrollView(.horizontal) {
                         HStack {
                             ForEach(Period.allCases, id: \.self) { value in
@@ -80,10 +81,10 @@ struct AnalyticsView: View {
                     } else {
                         LoadingStateView()
                     }
-                }.padding(Layout.gutter)
+                }.padding(.horizontal, Layout.gutter).padding(.bottom, 24)
             }
-            .background(p.background)
-            .navigationTitle(localized("progress")).accessibilityIdentifier("analytics")
+            .notebook(.meadow)
+            .journalTitle(localized("progress"), brand: true).accessibilityIdentifier("analytics")
             .task(id: input) {
                 let now = app.now
                 let value = await Task.detached {
@@ -95,8 +96,8 @@ struct AnalyticsView: View {
     }
 
     private func summary(_ report: Report) -> some View {
-        VStack(spacing: 10) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 135))], spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), alignment: .leading)], spacing: 16) {
                 StatisticCard(key: "completed", value: "\(report.done)")
                 StatisticCard(
                     key: "dayProgress",
@@ -104,11 +105,12 @@ struct AnalyticsView: View {
                 StatisticCard(key: "overdue", value: String(report.late))
                 StatisticCard(key: "focus", value: "\(report.seconds / 60) \(localized("min"))")
             }
+            Divider()
             Text(
                 "\(localized("Previous period")) · \(report.previous)  (\((report.done - report.previous).formatted(.number.sign(strategy: .always()))))"
             )
             .font(.subheadline).foregroundStyle(p.muted)
-        }
+        }.surface()
     }
 
     @ViewBuilder private func trend(_ report: Report) -> some View {
@@ -126,7 +128,7 @@ struct AnalyticsView: View {
                         .foregroundStyle(p.accent)
                 } else {
                     BarMark(x: .value(localized("Date"), point.date, unit: .day), y: .value(label, value))
-                        .cornerRadius(4).foregroundStyle(p.accent)
+                        .cornerRadius(6).foregroundStyle(p.accent.gradient)
                 }
                 if let selection, app.calendar.isDate(selection, inSameDayAs: point.date) {
                     RuleMark(x: .value(localized("Date"), point.date, unit: .day)).foregroundStyle(p.muted)
@@ -194,7 +196,7 @@ struct AnalyticsView: View {
             BarMark(
                 x: .value(localized("day"), app.calendar.shortWeekdaySymbols[i]),
                 y: .value(localized("completed"), report.weekdays[i])
-            ).foregroundStyle(p.accent)
+            ).cornerRadius(6).foregroundStyle(p.accent.gradient)
         }.frame(height: 145).surface()
     }
 

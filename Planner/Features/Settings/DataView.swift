@@ -45,23 +45,23 @@ struct DataView: View {
                 Text(localized("Export"))
             } footer: {
                 Text(localized("exportHint"))
-            }
+            }.paperRow()
             Section {
                 Button(localized("Import JSON"), systemImage: "square.and.arrow.down") {
                     Task { if await allow() { importing = true } }
                 }
             } footer: {
                 Text(localized("importHint"))
-            }
+            }.paperRow()
             if working { LoadingStateView() }
             Section {
                 Button(localized("Erase all"), role: .destructive) {
                     Task { if await allow() { deleting = true } }
                 }
-            }
+            }.paperRow()
         }
         .disabled(working)
-        .navigationTitle(localized("Data")).navigationBarTitleDisplayMode(.inline)
+        .notebook(.blue).journalTitle(localized("Data"))
         .fileExporter(
             isPresented: $exporting, document: file, contentType: type,
             defaultFilename: Product.name + "-" + format.rawValue

@@ -12,7 +12,7 @@ struct ThemesView: View {
             Section {
                 ThemePreview(theme: app.prefs.theme)
                 ThemeControls(theme: app.pref(\.theme))
-            }
+            }.paperRow()
             Section(localized("Palettes")) {
                 ForEach(CustomTheme.presets) { preset in
                     themeButton(
@@ -20,7 +20,7 @@ struct ThemesView: View {
                         selected: !app.prefs.custom.contains(where: { $0.id == app.prefs.theme.id })
                             && preset.name == app.prefs.theme.name)
                 }
-            }
+            }.paperRow()
             Section(localized("My themes")) {
                 ForEach(app.prefs.custom) { theme in
                     themeButton(theme, selected: theme.id == app.prefs.theme.id)
@@ -38,7 +38,7 @@ struct ThemesView: View {
                     Button(localized("Save changes")) { save(app.prefs.theme) }
                 }
                 Button(localized("Restore defaults")) { app.change { $0.prefs.theme = CustomTheme.presets[2] } }
-            }
+            }.paperRow()
             if UIApplication.shared.supportsAlternateIcons {
                 Section(localized("App icon")) {
                     ForEach(["AppIcon", "OceanIcon", "ForestIcon"], id: \.self) { icon in
@@ -62,10 +62,10 @@ struct ThemesView: View {
                             }
                         }.disabled(choosing)
                     }
-                }
+                }.paperRow()
             }
         }
-        .navigationTitle(localized("Appearance"))
+        .notebook(.cosmos).journalTitle(localized("Appearance"))
         .sheet(item: $editor) { value in ThemeEditor(theme: value, save: save) }
         .confirmationDialog(
             localized("deletePrompt"), isPresented: Binding(get: { remove != nil }, set: { if !$0 { remove = nil } }),
@@ -85,7 +85,14 @@ struct ThemesView: View {
             app.change { $0.prefs.theme = theme }
         } label: {
             HStack {
-                Circle().fill(Color(rgb: theme.accent)).frame(width: 24, height: 24)
+                HStack(spacing: -5) {
+                    let colors = ThemeColors(theme: theme, night: theme.scheme == .dark, strong: theme.contrast)
+                    ForEach([colors.accent, colors.background, colors.card].indices, id: \.self) { index in
+                        Circle().fill(Color(rgb: [colors.accent, colors.background, colors.card][index]))
+                            .frame(width: 21, height: 21)
+                            .overlay { Circle().strokeBorder(.secondary.opacity(0.2)) }
+                    }
+                }.accessibilityHidden(true)
                 Text(theme.name)
                 Spacer()
                 if selected { Image(systemName: "checkmark") }
@@ -141,21 +148,21 @@ struct ThemeEditor: View {
                 let dark = (theme.scheme ?? scheme) == .dark
                 Section {
                     ColorPicker(
-                        localized("Background"), selection: $theme.background.paint(dark ? 0x121318 : 0xF5F5F8),
+                        localized("Background"), selection: $theme.background.paint(dark ? 0x1C1921 : 0xF4F1E9),
                         supportsOpacity: false
                     )
                     .disabled(theme.appearance == .oled)
                     ColorPicker(
-                        localized("Cards"), selection: $theme.card.paint(dark ? 0x202126 : 0xFFFFFF),
+                        localized("Cards"), selection: $theme.card.paint(dark ? 0x2B2631 : 0xFFFCF7),
                         supportsOpacity: false)
                     Button(localized("Use default")) {
                         theme.background = nil; theme.card = nil
                     }
                 } footer: {
                     Text(localized("contrastHint"))
-                }
+                }.paperRow()
             }
-            .navigationTitle(localized("Theme"))
+            .notebook(.cosmos).journalTitle(localized("Theme"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { CloseButton() }
                 ToolbarItem(placement: .confirmationAction) {
@@ -172,11 +179,17 @@ struct ThemePreview: View {
     var body: some View {
         let p = Palette(theme: theme, scheme: theme.scheme ?? system, contrast: theme.contrast, transparent: true)
         VStack(alignment: .leading, spacing: p.gap) {
-            Text(theme.name).font(Layout.heading).foregroundStyle(p.ink)
+            HStack {
+                Text(theme.name).font(Layout.heading).foregroundStyle(p.ink)
+                Spacer()
+                BotanicalArt(motif: .cosmos).frame(width: 48)
+            }
             Label(localized("today"), systemImage: "sun.max.fill")
                 .font(.headline).foregroundStyle(p.accent).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(p.gap).background(p.card, in: .rect(cornerRadius: 14))
             Text(localized("Preview")).font(.caption).foregroundStyle(p.muted)
-        }.padding(16).background(p.background, in: .rect(cornerRadius: Layout.radius))
+        }.padding(16)
+            .background { Paper(motif: .cosmos).environment(\.palette, p) }
+            .clipShape(.rect(cornerRadius: Layout.radius))
     }
 }

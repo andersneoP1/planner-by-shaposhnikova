@@ -45,7 +45,7 @@ struct PhotoFields: View {
                 }.disabled(working)
             }
             if working { ProgressView() }
-        }
+        }.paperRow()
         .confirmationDialog(
             localized("deletePrompt"), isPresented: Binding(get: { remove != nil }, set: { if !$0 { remove = nil } }),
             titleVisibility: .visible, presenting: remove

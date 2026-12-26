@@ -12,17 +12,12 @@ struct FocusView: View {
         let tasks = app.book.items.filter { $0.kind == .task && ((!$0.done && !$0.archived) || $0.id == clock.taskID) }
         Form {
             Section {
-                VStack(spacing: 18) {
-                    Text(localized(clock.phase.rawValue)).font(.title2.bold())
+                VStack(spacing: 14) {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
-                        let seconds =
-                            clock.active ? clock.remaining(at: context.date) : config.duration(clock.phase) * 60
-                        Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
-                            .font(.system(size: 66, weight: .light, design: .rounded))
-                            .minimumScaleFactor(0.5).lineLimit(1).monospacedDigit()
-                            .accessibilityLabel(
-                                Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds])))
-                        ProgressBar(value: clock.active ? 1 - Double(seconds) / Double(max(1, clock.total)) : 0)
+                        let remaining = clock.active ? clock.remaining(at: context.date) : config.duration(clock.phase) * 60
+                        FocusDial(
+                            phase: clock.phase, seconds: remaining,
+                            fraction: clock.active ? Double(remaining) / Double(max(1, clock.total)) : 1)
                     }
                     Text("\(localized("Cycles")) · \(clock.count) / \(config.cycles)").foregroundStyle(p.muted)
                     HStack {
@@ -48,7 +43,8 @@ struct FocusView: View {
                                 .buttonStyle(.bordered).controlSize(.large)
                         }
                     }
-                }.frame(maxWidth: .infinity).padding(.vertical, 16)
+                }.frame(maxWidth: .infinity).padding(.vertical, 8)
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
                 Picker(
                     localized("task"),
                     selection: Binding(
@@ -57,7 +53,7 @@ struct FocusView: View {
                 ) {
                     Text(localized("None")).tag(nil as UUID?)
                     ForEach(tasks) { Text($0.title).tag(Optional($0.id)) }
-                }.disabled(clock.active)
+                }.disabled(clock.active).paperRow()
             }
             if !clock.active {
                 if clock.phase != .work {
@@ -84,9 +80,10 @@ struct FocusView: View {
                     }
                 }
                 if sessions.count > historyCount { Button(localized("More")) { historyCount += 20 } }
-            }
+            }.paperRow()
         }
-        .navigationTitle(localized("focus")).navigationBarTitleDisplayMode(.inline).toolbar { CloseButton() }
+        .notebook(.eucalyptus)
+        .journalTitle(localized("focus")).toolbar { CloseButton() }
         .confirmationDialog(localized("stopPrompt"), isPresented: $stop, titleVisibility: .visible) {
             Button(localized("Stop"), role: .destructive) { app.change { $0.settle(stop: true) } }
         }
@@ -101,10 +98,43 @@ struct FocusSettingsFields: View {
             duration("short", app.pref(\.focus.short))
             duration("long", app.pref(\.focus.long))
             Stepper("\(localized("Cycles")) · \(app.prefs.focus.cycles)", value: app.pref(\.focus.cycles), in: 1...12)
-        }
+        }.paperRow()
     }
 
     private func duration(_ key: String, _ amount: Binding<Int>) -> some View {
         Stepper("\(localized(key)) · \(amount.wrappedValue) \(localized("min"))", value: amount, in: 1...180)
+    }
+}
+
+private struct FocusDial: View {
+    let phase: Phase
+    let seconds: Int
+    let fraction: Double
+    @Environment(\.palette) private var p
+    @Environment(\.dynamicTypeSize) private var type
+
+    var body: some View {
+        ZStack {
+            Circle().fill(p.sheet)
+            Circle().strokeBorder(p.rule, lineWidth: 5)
+            Circle().inset(by: 2.5).trim(from: 0, to: CGFloat(min(1, max(0, fraction))))
+                .stroke(p.accent.gradient, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 3) {
+                Text(localized(phase.rawValue)).font(Layout.subheading)
+                    .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+                Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
+                    .font(Layout.serif(57, relativeTo: .largeTitle))
+                    .minimumScaleFactor(0.35).lineLimit(1).monospacedDigit()
+                    .accessibilityLabel(Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds])))
+            }.foregroundStyle(p.ink).padding(.horizontal, 30)
+        }
+        .aspectRatio(1, contentMode: .fit).frame(maxWidth: 264)
+        .overlay(alignment: .bottomLeading) {
+            if !type.isAccessibilitySize {
+                BotanicalArt(motif: phase == .work ? .eucalyptus : .blue)
+                    .frame(width: 89).rotationEffect(.degrees(-64)).offset(x: -5, y: 4)
+            }
+        }
     }
 }

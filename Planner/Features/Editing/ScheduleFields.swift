@@ -44,7 +44,7 @@ struct ScheduleFields: View {
                 OptionalDate(
                     key: "Deadline", date: $item.deadline, fallback: (item.date ?? app.now).addingTimeInterval(3600))
             }
-        }
+        }.paperRow()
         if item.kind == .task && item.date != nil {
             Section(localized("Repeat")) {
                 Picker(localized("Repeat"), selection: $item.task.rule.frequency) {
@@ -59,7 +59,7 @@ struct ScheduleFields: View {
                         key: "Until", date: $item.task.rule.until,
                         fallback: app.calendar.addDays(30, to: item.date ?? app.now), timed: false)
                 }
-            }
+            }.paperRow()
         }
     }
 }
@@ -119,7 +119,7 @@ struct ReminderFields: View {
             if !item.reminders.isEmpty && !app.prefs.alerts.contains(type) {
                 NavigationLink(localized("Enable alerts")) { NotificationSettings() }
             }
-        }
+        }.paperRow()
     }
 }
 
@@ -144,7 +144,7 @@ struct TaskFields: View {
                 LabeledContent(localized("completed"), value: app.prefs.format(completion.date))
             }
             LabeledContent(localized("Created"), value: app.prefs.format(item.created))
-        }
+        }.paperRow()
         Checklist(rows: $item.task.subtasks, nested: true)
     }
 }

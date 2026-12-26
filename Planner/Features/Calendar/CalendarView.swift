@@ -17,27 +17,36 @@ struct CalendarView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: p.gap) {
+                    PageHeading(title: localized("calendar"), motif: .blue)
                     Picker(localized("calendar"), selection: $mode) {
                         ForEach(CalendarMode.allCases, id: \.self) { Text(localized($0.rawValue)).tag($0) }
                     }.pickerStyle(.segmented)
-                    HStack {
-                        Button(localized("Previous"), systemImage: "chevron.left") { move(-1) }
-                            .frame(width: 44, height: 44)
-                        Spacer()
-                        Text(app.prefs.format(date, "month").capitalized).font(Layout.heading)
-                        Spacer()
-                        Button(localized("Next"), systemImage: "chevron.right") { move(1) }
-                            .frame(width: 44, height: 44)
-                    }.labelStyle(.iconOnly)
-                    if mode == .month {
-                        CalendarGrid(first: first, tasks: tasks, events: events, apple: apple)
-                    } else if mode == .week {
-                        WeekStrip(day: date, tasks: tasks, events: events, apple: apple)
-                        weekLoad
-                    } else if mode == .day {
-                        @Bindable var model = app
-                        DatePicker(localized("Date"), selection: $model.selected, displayedComponents: .date)
+                    VStack(spacing: 10) {
+                        HStack {
+                            Button { move(-1) } label: {
+                                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                            }.accessibilityLabel(localized("Previous"))
+                            Spacer(minLength: 0)
+                            Text(app.prefs.format(date, "month").capitalized).font(Layout.heading)
+                                .foregroundStyle(p.ink).multilineTextAlignment(.center)
+                            Spacer(minLength: 0)
+                            Button { move(1) } label: {
+                                Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                            }.accessibilityLabel(localized("Next"))
+                        }
+                        if mode == .month {
+                            CalendarGrid(first: first, tasks: tasks, events: events, apple: apple)
+                        } else if mode == .week {
+                            WeekStrip(day: date, tasks: tasks, events: events, apple: apple)
+                            weekLoad
+                        } else if mode == .day {
+                            @Bindable var model = app
+                            DatePicker(localized("Date"), selection: $model.selected, displayedComponents: .date)
+                        }
                     }
+                    .padding(.horizontal, 6).padding(.vertical, 10)
+                    .background(p.sheet, in: .rect(cornerRadius: Layout.radius))
+                    .overlay { RoundedRectangle(cornerRadius: Layout.radius).strokeBorder(p.rule, lineWidth: 0.6) }
                     if mode == .list {
                         ForEach(0..<30, id: \.self) { offset in
                             agenda(c.addDays(offset, to: date), always: offset == 0)
@@ -45,10 +54,10 @@ struct CalendarView: View {
                     } else {
                         agenda(date, always: true)
                     }
-                }.padding(Layout.gutter)
+                }.padding(.horizontal, Layout.gutter).padding(.bottom, 22)
             }
-            .background(p.background)
-            .navigationTitle(localized("calendar")).navigationBarTitleDisplayMode(.inline)
+            .notebook(.blue)
+            .journalTitle(localized("calendar"), brand: true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button(localized("today")) { app.selected = app.now } }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -91,7 +100,7 @@ struct CalendarView: View {
                 let count = entries(date).count + (apple ? app.events.on(date, app.calendar).count : 0)
                 VStack {
                     Text("\(count)").font(.caption.monospacedDigit())
-                    Capsule().fill(p.accent).frame(height: CGFloat(min(10, count) * 4 + 2))
+                    Capsule().fill(p.accent.gradient).frame(height: CGFloat(min(10, count) * 4 + 2))
                 }.frame(maxWidth: .infinity)
                     .accessibilityElement(children: .combine).accessibilityLabel(app.prefs.format(date))
                     .accessibilityValue(String(count))
@@ -186,7 +195,7 @@ private struct SectionHeaderDate: View {
     @Environment(Planner.self) var app
     var body: some View {
         HStack {
-            Text(app.prefs.format(date, "day").capitalized).font(.headline)
+            Text(app.prefs.format(date, "day").capitalized).font(Layout.subheading)
             Spacer()
             Button(localized("Add"), systemImage: "plus.circle") { app.create(.task, date: date) }.labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)

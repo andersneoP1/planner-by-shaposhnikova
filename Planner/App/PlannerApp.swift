@@ -66,7 +66,7 @@ struct Root: View {
                 }
                 .sensoryFeedback(.success, trigger: app.feedback)
             } else if app.failed {
-                ErrorStateView { Task { await app.boot() } }
+                ErrorStateView { Task { await app.boot() } }.notebook()
             } else {
                 LoadingStateView()
             }
@@ -123,8 +123,8 @@ struct PrivacyCover: ViewModifier {
         content.overlay {
             if phase != .active {
                 ZStack {
-                    p.background.ignoresSafeArea()
-                    Label(Product.name, systemImage: "lock.fill").font(.title2.bold())
+                    Paper(motif: .cosmos)
+                    Label(Product.name, systemImage: "lock.fill").font(Layout.heading).foregroundStyle(p.ink)
                 }.accessibilityElement(children: .combine)
             }
         }
@@ -170,7 +170,7 @@ struct SheetContent: View {
         .overlay {
             if needsUnlock {
                 ZStack {
-                    Color(uiColor: .systemBackground).ignoresSafeArea()
+                    Paper(motif: .cosmos)
                     VStack {
                         Label(localized("Locked"), systemImage: "lock")
                         Button(localized("Unlock")) { Task { await app.authenticate() } }.buttonStyle(

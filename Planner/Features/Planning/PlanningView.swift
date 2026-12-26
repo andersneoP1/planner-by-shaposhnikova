@@ -3,64 +3,104 @@ import SwiftUI
 struct PlanningView: View {
     @Environment(Planner.self) private var app
     @Environment(\.palette) private var p
+    @Environment(\.dynamicTypeSize) private var type
+
     var body: some View {
         NavigationStack {
-            List {
-                Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: p.gap) {
+                    PageHeading(title: localized("plan"), motif: .eucalyptus)
                     NavigationLink {
                         TaskBrowser(initial: .inbox)
                     } label: {
-                        LabeledContent {
-                            Text("\(app.book.tasks(.inbox, now: app.now).count)").monospacedDigit()
-                        } label: {
-                            Label(localized("tasks"), systemImage: "checklist")
-                        }
+                        HStack(spacing: 12) {
+                            TintedSymbol(symbol: "checklist", pigment: Botanical.eucalyptus.pigment)
+                            Text(localized("tasks")).font(Layout.heading)
+                            Spacer()
+                            Text(String(app.book.tasks(.inbox, now: app.now).count)).font(Layout.value)
+                                .foregroundStyle(p.accent)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(p.muted)
+                        }.surface().contentShape(Rectangle())
                     }.accessibilityIdentifier("openTasks")
-                    ForEach([TaskList.tomorrow, .upcoming, .overdue, .undated], id: \.self) { list in
+                    taskLists
+                    SectionHeader("collections")
+                    collections
+                    HStack(spacing: 12) {
+                        Button(localized("focus"), systemImage: "timer") { app.sheet = .focus }
+                        Spacer()
                         NavigationLink {
-                            TaskBrowser(initial: list)
+                            OrganizeView()
                         } label: {
-                            LabeledContent(
-                                localized(list.rawValue), value: String(app.book.tasks(list, now: app.now).count))
+                            Label(localized("organize"), systemImage: "tag")
                         }
-                    }
-                }
-                Section {
-                    ForEach(
-                        [Kind.habit, .goal, .note, .journal, .event].sorted {
-                            app.prefs.interests.contains($0) && !app.prefs.interests.contains($1)
-                        }
-                    ) { kind in
-                        NavigationLink {
-                            CollectionView(kind: kind)
-                        } label: {
-                            Label(localized("all." + kind.rawValue), systemImage: kind.symbol)
-                                .badge(app.canRead(kind) ? app.book.active(kind).count : 0)
-                        }.accessibilityIdentifier("open.\(kind.rawValue)")
-                    }
-                }
-                Section {
-                    Button(localized("focus"), systemImage: "timer") { app.sheet = .focus }
-                    NavigationLink {
-                        OrganizeView()
-                    } label: {
-                        Label(localized("organize"), systemImage: "tag")
-                    }
-                }
+                    }.font(.subheadline).foregroundStyle(p.accent).frame(minHeight: 44)
+                }.buttonStyle(.plain).padding(.horizontal, Layout.gutter).padding(.bottom, 20)
             }
-            .navigationTitle(localized("plan"))
-            .scrollContentBackground(.hidden).background(p.background)
+            .notebook(.eucalyptus)
+            .journalTitle(localized("plan"), brand: true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(localized("Search"), systemImage: "magnifyingglass") { app.sheet = .search }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        CreateMenu()
-                    } label: {
-                        Label(localized("Add"), systemImage: "plus")
-                    }
+                    Menu { CreateMenu() } label: { Label(localized("Add"), systemImage: "plus") }
                 }
+            }
+        }
+    }
+
+    private var taskLists: some View {
+        VStack(spacing: 2) {
+            ForEach([TaskList.tomorrow, .upcoming, .overdue, .undated], id: \.self) { list in
+                if list != .tomorrow { Divider() }
+                NavigationLink {
+                    TaskBrowser(initial: list)
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: symbol(for: list)).frame(width: 24)
+                            .foregroundStyle(list == .overdue ? p.warning : p.accent)
+                        Text(localized(list.rawValue))
+                        Spacer()
+                        Text(String(app.book.tasks(list, now: app.now).count))
+                            .monospacedDigit().foregroundStyle(p.muted)
+                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(p.muted)
+                    }.frame(minHeight: 44).contentShape(Rectangle())
+                }
+            }
+        }.surface()
+    }
+
+    private func symbol(for list: TaskList) -> String {
+        switch list {
+        case .tomorrow: "sunrise"
+        case .upcoming: "calendar"
+        case .overdue: "clock.badge.exclamationmark"
+        default: "tray"
+        }
+    }
+
+    private var collections: some View {
+        let kinds: [Kind] = [.habit, .goal, .note, .journal, .event]
+        let ordered = kinds.sorted { app.prefs.interests.contains($0) && !app.prefs.interests.contains($1) }
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: type.isAccessibilitySize ? 1 : 2)
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+            ForEach(ordered) { kind in
+                NavigationLink {
+                    CollectionView(kind: kind)
+                } label: {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            TintedSymbol(symbol: kind.symbol, pigment: Botanical.page(for: kind).pigment)
+                            Spacer()
+                            if app.canRead(kind) {
+                                Text(String(app.book.active(kind).count)).monospacedDigit().foregroundStyle(p.muted)
+                            } else {
+                                Image(systemName: "lock").accessibilityLabel(localized("Locked"))
+                            }
+                        }
+                        Text(localized("all." + kind.rawValue)).font(.body.weight(.medium))
+                    }.surface().contentShape(Rectangle())
+                }.accessibilityIdentifier("open.\(kind.rawValue)")
             }
         }
     }
@@ -109,7 +149,7 @@ struct TaskBrowser: View {
                         ForEach(SortOrder.allCases, id: \.self) { Text(localized($0.rawValue)).tag($0) }
                     }
                 }
-            }
+            }.paperRow()
             Section {
                 if values.isEmpty { EmptyStateView(key: "No tasks") }
                 ForEach(values) { item in
@@ -123,10 +163,11 @@ struct TaskBrowser: View {
                         TaskRow(item: item).draggable(item.id.uuidString)
                     }
                 }
-            }
+            }.paperRow()
         }
+        .notebook(.eucalyptus)
         .searchable(text: $query, prompt: Text(localized("Search")))
-        .navigationTitle(localized("tasks")).navigationBarTitleDisplayMode(.inline)
+        .journalTitle(localized("tasks"))
         .onChange(of: values.map(\.id)) { _, keys in ids.formIntersection(keys) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -166,7 +207,7 @@ struct TaskBrowser: View {
                 DatePicker(localized("Date"), selection: $newDay, displayedComponents: .date).datePickerStyle(
                     .graphical
                 )
-                .padding().toolbar {
+                .padding().notebook(.blue).toolbar {
                     Button(localized("Move")) {
                         apply(.today); moving = false
                     }
@@ -215,9 +256,9 @@ struct CollectionView: View {
         Group {
             if app.canRead(kind) {
                 List {
-                    Toggle(localized("archive"), isOn: $archived)
+                    Toggle(localized("archive"), isOn: $archived).paperRow()
                     if kind == .journal {
-                        Toggle(localized("calendar"), isOn: $calendar)
+                        Toggle(localized("calendar"), isOn: $calendar).paperRow()
                         if calendar {
                             let days = app.book.items.filter { $0.kind == .journal && $0.archived == archived }
                                 .compactMap(\.date)
@@ -225,7 +266,7 @@ struct CollectionView: View {
                         }
                     }
                     let entries = items
-                    if entries.isEmpty { EmptyStateView(key: "No entries", symbol: kind.symbol) }
+                    if entries.isEmpty { EmptyStateView(key: "No entries", symbol: kind.symbol).paperRow() }
                     ForEach(entries) { item in
                         if kind == .habit && !archived {
                             HabitCard(item: item, day: app.now)
@@ -234,8 +275,9 @@ struct CollectionView: View {
                         } else {
                             TaskRow(item: item)
                         }
-                    }
+                    }.paperRow()
                 }
+                .notebook(Botanical.page(for: kind))
                 .searchable(text: $query, prompt: Text(localized("Search")))
                 .toolbar {
                     Button(localized("Add"), systemImage: "plus") {
@@ -247,8 +289,8 @@ struct CollectionView: View {
                     Label(localized("Locked"), systemImage: "lock")
                 } actions: {
                     Button(localized("Unlock")) { Task { await app.authenticate() } }.buttonStyle(.borderedProminent)
-                }
+                }.notebook(.cosmos)
             }
-        }.navigationTitle(localized("all." + kind.rawValue))
+        }.journalTitle(localized("all." + kind.rawValue))
     }
 }

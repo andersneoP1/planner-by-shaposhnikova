@@ -33,7 +33,9 @@ struct TaskRow: View {
                 app.open(item)
             } label: {
                 HStack(spacing: 10) {
-                    if item.kind != .task { Image(systemName: item.symbol).foregroundStyle(p.accent).frame(width: 26) }
+                    if item.kind != .task {
+                        TintedSymbol(symbol: item.symbol, pigment: Botanical.page(for: item.kind).pigment)
+                    }
                     VStack(alignment: .leading, spacing: 5) {
                         Text(item.title).font(.body.weight(.medium)).strikethrough(item.done)
                             .foregroundStyle(item.done ? p.muted : p.ink).multilineTextAlignment(.leading)
@@ -82,7 +84,7 @@ struct TaskRow: View {
         .sheet(isPresented: $moving) {
             NavigationStack {
                 DatePicker(localized("Move"), selection: $day, displayedComponents: .date).datePickerStyle(.graphical)
-                    .padding().toolbar {
+                    .padding().notebook(.blue).toolbar {
                         ToolbarItem(placement: .cancellationAction) { CloseButton() }
                         ToolbarItem(placement: .confirmationAction) {
                             Button(localized("Move")) {
@@ -144,11 +146,10 @@ struct HabitCard: View {
                 app.open(item)
             } label: {
                 HStack {
-                    Image(systemName: item.symbol).font(.title2)
-                        .foregroundStyle(p.accent).frame(width: 44, height: 44)
-                        .background((item.color.map { Color(rgb: $0) } ?? p.accent).opacity(0.13), in: Circle())
+                    TintedSymbol(symbol: item.symbol, pigment: item.color.map { Color(rgb: $0) }
+                        ?? Botanical.eucalyptus.pigment)
                     VStack(alignment: .leading) {
-                        Text(item.title).font(.headline)
+                        Text(item.title).font(.body.weight(.medium))
                         Text("\(amount) / \(item.habit.target) \(item.habit.unit)").font(.caption).foregroundStyle(
                             p.muted)
                     }
@@ -178,7 +179,8 @@ struct GoalCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Label(item.title, systemImage: item.symbol).font(.headline)
+                    TintedSymbol(symbol: item.symbol, pigment: Botanical.meadow.pigment)
+                    Text(item.title).font(.body.weight(.medium))
                     Spacer()
                     Text(value, format: .percent.precision(.fractionLength(0))).foregroundStyle(p.muted)
                 }

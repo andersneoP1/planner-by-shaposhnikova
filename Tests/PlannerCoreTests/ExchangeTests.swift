@@ -112,3 +112,30 @@ import Testing
     #expect(stored.prefs == book.prefs)
     #expect(stored.clock == book.clock)
 }
+
+@Test func paperPaletteAndLegacyLavender() throws {
+    let prefs = UserPreferences()
+    let light = ThemeColors(theme: prefs.theme, night: false, strong: false)
+    #expect(light.background == 0xF4F1E9)
+    #expect(light.card == 0xFFFCF7)
+    var previous = prefs.theme
+    previous.accent = 0x7051C7
+    let saved = try JSONDecoder().decode(CustomTheme.self, from: JSONEncoder().encode(previous))
+    #expect(saved.accent == 0x7051C7)
+    #expect(ThemeColors(theme: saved, night: false, strong: false).accent == light.accent)
+    previous.id = UUID()
+    #expect(ThemeColors(theme: previous, night: false, strong: false).accent == 0x7051C7)
+    for theme in CustomTheme.presets {
+        for night in [true, false] {
+            for strong in [true, false] {
+                let palette = ThemeColors(theme: theme, night: night, strong: strong)
+                let ratio = strong ? 7.0 : 4.5
+                for color in [palette.accent, palette.muted, palette.ink, palette.positive, palette.warning] {
+                    #expect(color.contrast(palette.background) >= ratio)
+                    #expect(color.contrast(palette.card) >= ratio)
+                }
+                #expect(palette.accent.contrast(night ? 0x000000 : 0xFFFFFF) >= ratio)
+            }
+        }
+    }
+}

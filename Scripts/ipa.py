@@ -50,6 +50,8 @@ def verify(path):
         require(info.get("CloudCapable") == info.get("GroupCapable") == "NO", "External capabilities enabled")
         for file in ("Assets.car", "PrivacyInfo.xcprivacy", "en.lproj/Localizable.strings", "ru.lproj/Localizable.strings"):
             require(ipa.getinfo(PREFIX + file).file_size > 0, f"Missing {file}")
+        for resource in info.get("UIAppFonts", []):
+            require(ipa.getinfo(PREFIX + resource).file_size > 0, f"Missing {resource}")
         executable = ipa.getinfo(PREFIX + "Luma")
         require((executable.external_attr >> 16) & stat.S_IXUSR, "Missing execute bit")
         verify_binary(ipa.read(executable))

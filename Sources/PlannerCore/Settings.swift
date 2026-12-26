@@ -27,7 +27,7 @@ struct CustomTheme: Entity {
         ([
             .init(name: "Apple Classic", accent: 0x0071DB),
             .init(name: "Midnight", accent: 0xA6B8FF, background: 0x11182A, card: 0x202B43, appearance: .dark),
-            .init(name: "Lavender", accent: 0x7051C7),
+            .init(name: "Lavender", accent: 0x694D80),
             .init(name: "Ocean", accent: 0x007890),
             .init(name: "Forest", accent: 0x167359),
             .init(name: "Sunset", accent: 0xC04E22),
@@ -107,13 +107,13 @@ struct ThemeColors: Sendable {
     let positive: Int
 
     init(theme: CustomTheme, night: Bool, strong: Bool) {
-        let canvas = theme.appearance == .oled ? 0 : (night ? 0x121318 : 0xF5F5F8)
+        let canvas = theme.appearance == .oled ? 0 : (night ? 0x1C1921 : 0xF4F1E9)
         let base = theme.appearance == .oled ? canvas : theme.background ?? canvas
         let inkBase = night ? 0xFFFFFF : 0x000000
         let limit: Double = strong ? 7 : 4.5
         let bg = base.contrast(inkBase) >= limit ? base : canvas
-        let surface = theme.card ?? (night ? 0x202126 : 0xFFFFFF)
-        let panel = surface.contrast(inkBase) >= limit ? surface : (night ? 0x202126 : 0xFFFFFF)
+        let surface = theme.card ?? (night ? 0x2B2631 : 0xFFFCF7)
+        let panel = surface.contrast(inkBase) >= limit ? surface : (night ? 0x2B2631 : 0xFFFCF7)
         let text = inkBase
         func readable(_ seed: Int, ratio: Double = 4.5) -> Int {
             for i in 0...20 {
@@ -124,11 +124,13 @@ struct ThemeColors: Sendable {
         }
         background = bg
         card = panel
-        ink = readable(night ? 0xF9F9FB : 0x1B1B26, ratio: strong ? 7 : 4.5)
-        muted = readable(night ? 0xA7A7B2 : 0x696977, ratio: strong ? 7 : 4.5)
-        accent = readable(theme.accent, ratio: strong ? 7 : 4.5)
-        warning = readable(0xCB4D35, ratio: limit)
-        positive = readable(0x198169, ratio: limit)
+        ink = readable(night ? 0xF8F0E9 : 0x29232B, ratio: strong ? 7 : 4.5)
+        muted = readable(night ? 0xCFC2CF : 0x665D66, ratio: strong ? 7 : 4.5)
+        // The previous release persisted the original Lavender swatch in device preferences.
+        let classic = theme.id == CustomTheme.presets[2].id && theme.accent == 0x7051C7
+        accent = readable(classic ? CustomTheme.presets[2].accent : theme.accent, ratio: limit)
+        warning = readable(0xA3434A, ratio: limit)
+        positive = readable(0x47684B, ratio: limit)
     }
 }
 

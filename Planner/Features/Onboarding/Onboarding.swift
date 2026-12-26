@@ -11,82 +11,57 @@ struct Onboarding: View {
     @State private var theme = CustomTheme.presets[2]
     @State private var working = false
 
+    private var motif: Botanical { [.cosmos, .eucalyptus, .blue, .meadow][page] }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    ProgressBar(value: Double(page + 1) / 4)
-                    Image(systemName: ["sun.horizon.fill", "scope", "swatchpalette.fill", "bell.badge.fill"][page])
-                        .font(.system(size: 60, weight: .light)).foregroundStyle(p.accent)
-                        .symbolRenderingMode(.hierarchical).padding(.top, 24)
-                        .contentTransition(.symbolEffect(.replace)).accessibilityHidden(true)
-                    Text(page == 0 ? Product.name : localized("introTitle.\(page)")).font(.largeTitle.bold()).tracking(
-                        -0.7)
-                    Text(localized("intro.\(page)")).font(.title3).foregroundStyle(p.muted)
-                    switch page {
-                    case 0:
-                        TextField(localized("Name"), text: $name).textContentType(.givenName)
-                            .surface().accessibilityIdentifier("introName")
-                    case 1:
-                        ForEach(Kind.allCases) { kind in
-                            Button {
-                                if !goals.insert(kind).inserted { goals.remove(kind) }
-                            } label: {
-                                HStack {
-                                    Label(localized(kind.rawValue), systemImage: kind.symbol)
-                                    Spacer()
-                                    Image(systemName: goals.contains(kind) ? "checkmark.circle.fill" : "circle")
-                                }.frame(minHeight: 44)
-                            }.accessibilityAddTraits(goals.contains(kind) ? .isSelected : [])
-                        }
-                    case 2:
-                        ThemePreview(theme: theme)
-                        Picker(localized("Theme"), selection: $theme.id) {
-                            if !CustomTheme.presets.contains(where: { $0.id == theme.id }) {
-                                Text(theme.name).tag(theme.id)
-                            }
-                            ForEach(CustomTheme.presets) { Text($0.name).tag($0.id) }
-                        }.pickerStyle(.menu).onChange(of: theme.id) { _, value in
-                            if let preset = CustomTheme.presets.first(where: { $0.id == value }) { theme = preset }
-                        }
-                        WeekStart(value: $firstDay)
-                    default:
-                        Text(localized("alertsIntro")).foregroundStyle(p.muted)
-                        Button(localized("Enable alerts"), systemImage: "bell") {
-                            working = true
-                            Task {
-                                defer { working = false }
-                                do {
-                                    if try await NotificationService.shared.request() {
-                                        app.change { $0.prefs.alerts = Set(AlertType.allCases) }
-                                    } else {
-                                        app.issue = localized("denied")
-                                    }
-                                } catch { app.issue = localized("alertError") }
-                            }
-                        }.buttonStyle(.bordered).disabled(working || !app.prefs.alerts.isEmpty)
-                        Text(localized("cloudIntro")).foregroundStyle(p.muted)
-                        CloudSwitch()
+                VStack(spacing: 20) {
+                    BotanicalArt(motif: motif)
+                        .frame(height: page == 0 ? 182 : 82)
+                        .padding(.top, page == 0 ? 18 : 0)
+                    Text(page == 0 ? Product.name : localized("introTitle.\(page)"))
+                        .font(page == 0 ? Layout.serif(60, relativeTo: .largeTitle, italic: true) : Layout.title)
+                        .foregroundStyle(p.ink).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                    Text(localized("intro.\(page)")).font(.body).foregroundStyle(p.muted)
+                        .multilineTextAlignment(.center).lineSpacing(3).padding(.horizontal, 5)
+                    fields
+                }.frame(maxWidth: 520).frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, 12)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    if page == 3 { finish() } else {
+                        withAnimation(reduced || !app.prefs.motion ? nil : Layout.motion) { page += 1 }
                     }
-                }.padding(24)
-            }.background(p.background)
-                .safeAreaInset(edge: .bottom) {
-                    Button {
-                        if page == 3 { finish() } else { withAnimation(reduced ? nil : Layout.motion) { page += 1 } }
-                    } label: {
-                        Text(localized(page == 3 ? "Start" : "Next")).font(.headline).frame(
-                            maxWidth: .infinity, minHeight: 38)
-                    }.buttonStyle(.borderedProminent).controlSize(.large).padding(20)
-                        .disabled(working).accessibilityIdentifier("introNext")
-                }
-                .toolbar {
-                    if page > 0 {
-                        ToolbarItem(placement: .topBarLeading) { Button(localized("Back")) { page -= 1 } }
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(localized("Skip")) { finish() }.accessibilityIdentifier("skipIntro")
+                } label: {
+                    Text(localized(page == 3 ? "Start" : "Next")).font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                }.buttonStyle(.borderedProminent).controlSize(.large)
+                    .frame(maxWidth: 520).padding(.horizontal, 24).padding(.vertical, 12)
+                    .disabled(working).accessibilityIdentifier("introNext")
+            }
+            .notebook(motif)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if page > 0 {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(localized("Back"), systemImage: "chevron.left") { page -= 1 }
                     }
                 }
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 6) {
+                        ForEach(0..<4, id: \.self) { i in
+                            Capsule().fill(p.accent.opacity(i == page ? 1 : 0.23))
+                                .frame(width: i == page ? 23 : 6, height: 6)
+                        }
+                    }.accessibilityElement().accessibilityLabel(localized("progress"))
+                        .accessibilityValue("\(page + 1) / 4")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(localized("Skip")) { finish() }.accessibilityIdentifier("skipIntro")
+                }
+            }
         }
         .onAppear {
             let prefs = app.prefs
@@ -94,6 +69,72 @@ struct Onboarding: View {
             theme = prefs.theme
             firstDay = prefs.firstDay
             goals = prefs.interests
+        }
+    }
+
+    @ViewBuilder private var fields: some View {
+        switch page {
+        case 0:
+            HStack(spacing: 12) {
+                Image(systemName: "person").foregroundStyle(p.accent).accessibilityHidden(true)
+                TextField(localized("Name"), text: $name).textContentType(.givenName)
+                    .accessibilityIdentifier("introName")
+            }.padding(.vertical, 3).surface()
+        case 1:
+            VStack(spacing: 4) {
+                ForEach(Kind.allCases) { kind in
+                    Button {
+                        if !goals.insert(kind).inserted { goals.remove(kind) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            TintedSymbol(symbol: kind.symbol, pigment: Botanical.page(for: kind).pigment)
+                            Text(localized(kind.rawValue)).foregroundStyle(p.ink)
+                            Spacer()
+                            Image(systemName: goals.contains(kind) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(goals.contains(kind) ? p.accent : p.muted)
+                        }.frame(minHeight: 44).contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityAddTraits(goals.contains(kind) ? .isSelected : [])
+                }
+            }.surface()
+        case 2:
+            ThemePreview(theme: theme)
+            VStack(alignment: .leading, spacing: 8) {
+                LabeledContent(localized("Theme")) {
+                    Picker(localized("Theme"), selection: $theme.id) {
+                        if !CustomTheme.presets.contains(where: { $0.id == theme.id }) {
+                            Text(theme.name).tag(theme.id)
+                        }
+                        ForEach(CustomTheme.presets) { Text($0.name).tag($0.id) }
+                    }.pickerStyle(.menu).labelsHidden().onChange(of: theme.id) { _, value in
+                        if let preset = CustomTheme.presets.first(where: { $0.id == value }) { theme = preset }
+                    }
+                }
+                Divider()
+                LabeledContent(localized("Week start")) { WeekStart(value: $firstDay).labelsHidden() }
+            }.surface()
+        default:
+            VStack(alignment: .leading, spacing: 12) {
+                Text(localized("alertsIntro")).foregroundStyle(p.ink)
+                Button(localized("Enable alerts"), systemImage: "bell") {
+                    working = true
+                    Task {
+                        defer { working = false }
+                        do {
+                            if try await NotificationService.shared.request() {
+                                app.change { $0.prefs.alerts = Set(AlertType.allCases) }
+                            } else {
+                                app.issue = localized("denied")
+                            }
+                        } catch { app.issue = localized("alertError") }
+                    }
+                }.buttonStyle(.bordered).disabled(working || !app.prefs.alerts.isEmpty)
+            }.surface()
+            if Product.setting("CloudCapable") == "YES" {
+                VStack(alignment: .leading) {
+                    Text(localized("cloudIntro")).foregroundStyle(p.muted)
+                    CloudSwitch()
+                }.surface()
+            }
         }
     }
 

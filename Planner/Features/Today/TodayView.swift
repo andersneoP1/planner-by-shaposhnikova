@@ -15,52 +15,29 @@ struct TodayView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: p.gap + 5) {
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text(app.prefs.format(day, "day").capitalized).font(.subheadline.weight(.medium))
-                            .foregroundStyle(p.muted)
-                        Text(greeting).font(.largeTitle.weight(.bold)).tracking(-0.7)
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    .padding(.top, 5)
+                    PageHeading(
+                        title: title(for: day, today: today), motif: .cosmos,
+                        eyebrow: app.prefs.format(day, today ? "day" : "date"),
+                        signature: today && !app.prefs.name.clean.isEmpty ? app.prefs.name.clean : nil)
                     WeekStrip(day: day)
-                    HStack(spacing: 22) {
-                        ProgressRing(value: Double(done) / Double(max(1, total)))
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(
-                                localized(
-                                    total == 0
-                                        ? "openDay"
-                                        : total == done ? "allDone" : total - done > 9 ? "busyDay" : "dayProgress")
-                            )
-                            .font(.headline)
-                            Text(
-                                "\(localized("completed")) \(done) · "
-                                    + String.localizedStringWithFormat(
-                                        localized("%lld tasks left"), Int64(total - done))
-                            )
-                            .font(.subheadline).foregroundStyle(p.muted)
-                        }
-                    }.padding(.vertical, 7).surface()
-                    if total == 0 {
-                        Button(localized("Add a task"), systemImage: "plus") { app.create(.task, date: day) }
-                            .buttonStyle(.bordered).controlSize(.large)
-                    }
+                        .padding(.vertical, 9)
+                        .overlay(alignment: .top) { Divider() }
+                        .overlay(alignment: .bottom) { Divider() }
+                    DaySummary(day: day, total: total, done: done)
                     ForEach(app.prefs.order.filter { !app.prefs.hidden.contains($0) }, id: \.self) { part in
                         section(part, tasks: tasks, today: today)
                     }
-                    Button(localized("Customize"), systemImage: "slider.horizontal.3") { app.sheet = .customize }
-                        .font(.subheadline).frame(minHeight: 44)
                 }.padding(.horizontal, Layout.gutter).padding(.bottom, 28)
             }
-            .background(p.background)
+            .notebook(.cosmos)
             .safeAreaInset(edge: .bottom, alignment: .trailing) {
                 GlassToolbar(date: day).padding(.trailing, Layout.gutter).padding(.bottom, 6)
             }
-            .navigationBarTitleDisplayMode(.inline)
+            .journalTitle(localized("today"), brand: true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if today {
-                        Image(systemName: "sun.max.fill").foregroundStyle(p.accent).accessibilityLabel(Product.name)
+                        Button(localized("Customize"), systemImage: "slider.horizontal.3") { app.sheet = .customize }
                     } else {
                         Button(localized("today")) { app.selected = app.now }
                     }
@@ -72,10 +49,11 @@ struct TodayView: View {
         }
     }
 
-    private var greeting: String {
+    private func title(for day: Date, today: Bool) -> String {
+        if !today { return app.prefs.format(day, "weekday").capitalized }
         let hour = app.calendar.component(.hour, from: app.now)
         let hello = localized(hour < 12 ? "helloMorning" : hour < 18 ? "helloDay" : "helloEvening")
-        return app.prefs.name.clean.isEmpty ? hello : hello + ", " + app.prefs.name
+        return app.prefs.name.clean.isEmpty ? hello : hello + ","
     }
 
     @ViewBuilder private func section(_ part: HomeSection, tasks: [Item], today: Bool) -> some View {
@@ -125,12 +103,14 @@ struct TodayView: View {
                 app.sheet = .focus
             } label: {
                 HStack {
-                    Label(localized("focus"), systemImage: "timer")
+                    TintedSymbol(symbol: "timer", pigment: Botanical.meadow.pigment)
+                    Text(localized("focus")).font(Layout.subheading)
                     Spacer()
-                    Text("\(seconds / 60) \(localized("min"))").font(.headline.monospacedDigit())
-                    Image(systemName: "chevron.right").font(.caption)
+                    Text("\(seconds / 60) \(localized("min"))").font(.subheadline.monospacedDigit())
+                        .foregroundStyle(p.muted)
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(p.muted)
                 }.surface()
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plain).accessibilityIdentifier("dayFocus")
         case .review:
             if c.startOfDay(for: day) <= app.now {
                 Button {
@@ -140,13 +120,54 @@ struct TodayView: View {
                         app.create(.journal, date: day)
                     }
                 } label: {
-                    Label(localized("review"), systemImage: "moon.stars").frame(minHeight: 44)
-                }
+                    HStack {
+                        TintedSymbol(symbol: "moon.stars", pigment: Botanical.cosmos.pigment)
+                        Text(localized("review")).font(Layout.subheading)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(p.muted)
+                    }.surface()
+                }.buttonStyle(.plain)
             }
         }
     }
 
     @ViewBuilder private func rows(_ key: String, _ values: [Item]) -> some View {
         if !values.isEmpty { SectionHeader(key, count: values.count); TaskCard(items: values) }
+    }
+}
+
+private struct DaySummary: View {
+    let day: Date
+    let total: Int
+    let done: Int
+    @Environment(Planner.self) private var app
+    @Environment(\.palette) private var p
+    @Environment(\.dynamicTypeSize) private var type
+
+    var body: some View {
+        let stack = type.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+            : AnyLayout(HStackLayout(spacing: 18))
+        stack {
+            if total == 0 {
+                if !type.isAccessibilitySize {
+                    BotanicalArt(motif: .eucalyptus).frame(width: 76).rotationEffect(.degrees(-20))
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(localized("openDay")).font(Layout.heading).foregroundStyle(p.ink)
+                    Button(localized("Add a task"), systemImage: "plus") { app.create(.task, date: day) }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                }
+            } else {
+                ProgressRing(value: Double(done) / Double(total))
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(localized(total == done ? "allDone" : total - done > 9 ? "busyDay" : "dayProgress"))
+                        .font(Layout.heading).foregroundStyle(p.ink)
+                    Text("\(localized("completed")) \(done) · " +
+                        String.localizedStringWithFormat(localized("%lld tasks left"), Int64(total - done)))
+                        .font(.subheadline).foregroundStyle(p.muted)
+                }
+            }
+        }.padding(.vertical, 5).surface()
     }
 }

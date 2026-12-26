@@ -31,7 +31,7 @@ struct OrganizeView: View {
                         || app.book.categories.contains {
                             $0.name.lowercased() == category.name.clean.lowercased() && $0.id != category.id
                         })
-            }
+            }.paperRow()
             Section(localized("Tags")) {
                 ForEach(app.book.tags) { value in
                     Button("#" + value.name) { tag = value }
@@ -50,9 +50,9 @@ struct OrganizeView: View {
                         || app.book.tags.contains {
                             $0.name.lowercased() == tag.name.clean.lowercased() && $0.id != tag.id
                         })
-            }
+            }.paperRow()
         }
-        .navigationTitle(localized("organize"))
+        .notebook(.eucalyptus).journalTitle(localized("organize"))
         .confirmationDialog(
             localized("deletePrompt"), isPresented: Binding(get: { remove != nil }, set: { if !$0 { remove = nil } }),
             titleVisibility: .visible, presenting: remove

@@ -11,17 +11,17 @@ struct GlobalSearch: View {
                 && app.book.matches($0, query: query, unlocked: app.unlocked)
         }
         List {
-            SearchField(query: $query).onSubmit { remember() }
+            SearchField(query: $query).onSubmit { remember() }.paperRow()
             Picker(localized("Filter"), selection: $kind) {
                 Text(localized("All")).tag(nil as Kind?)
                 ForEach(Kind.allCases) { Text(localized($0.rawValue)).tag(Optional($0)) }
-            }
-            Toggle(localized("Include archive"), isOn: $archive)
+            }.paperRow()
+            Toggle(localized("Include archive"), isOn: $archive).paperRow()
             if query.isEmpty && !app.prefs.recent.isEmpty {
                 Section(localized("Recent")) {
                     ForEach(app.prefs.recent, id: \.self) { value in Button(value) { query = value } }
                     Button(localized("Clear")) { app.change { $0.prefs.recent = [] } }
-                }
+                }.paperRow()
             }
             if !app.unlocked && (app.prefs.protectJournal || app.prefs.protectNotes) {
                 Button(localized("Search private entries"), systemImage: "lock") { Task { await app.authenticate() } }
@@ -39,10 +39,10 @@ struct GlobalSearch: View {
                                 Label(item.title, systemImage: item.symbol)
                             }
                         }
-                    }
+                    }.paperRow()
                 }
             }
-        }.navigationTitle(localized("Search")).toolbar { CloseButton() }
+        }.notebook(.blue).journalTitle(localized("Search")).toolbar { CloseButton() }
     }
 
     private func remember() {

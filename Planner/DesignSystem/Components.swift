@@ -3,8 +3,13 @@ import SwiftUI
 private struct Surface: ViewModifier {
     @Environment(\.palette) var p
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Layout.radius, style: .continuous)
         content.padding(p.gap).frame(maxWidth: .infinity, alignment: .leading)
-            .background(p.card, in: RoundedRectangle(cornerRadius: Layout.radius, style: .continuous))
+            .background {
+                shape.fill(p.sheet)
+                    .shadow(color: p.ink.opacity(p.soft && !p.dark ? 0.045 : 0), radius: 12, y: 4)
+            }
+            .overlay { shape.strokeBorder(p.rule, lineWidth: 0.6).allowsHitTesting(false) }
     }
 }
 
@@ -18,16 +23,63 @@ extension View {
     }
 }
 
+struct PageHeading: View {
+    let title: String
+    let motif: Botanical
+    var eyebrow: String?
+    var signature: String?
+    @Environment(\.palette) private var p
+    @Environment(\.dynamicTypeSize) private var type
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let eyebrow {
+                Text(eyebrow.uppercased()).tracking(1.15).font(.caption.weight(.semibold))
+                    .foregroundStyle(p.muted)
+            }
+            Text(title).font(Layout.title).foregroundStyle(p.ink)
+                .minimumScaleFactor(0.78).fixedSize(horizontal: false, vertical: true)
+            if let signature {
+                Text(signature).font(Layout.serif(35, relativeTo: .largeTitle, italic: true))
+                    .foregroundStyle(p.accent).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.trailing, type.isAccessibilitySize ? 0 : 88)
+        .frame(maxWidth: .infinity, minHeight: eyebrow == nil ? 85 : 106, alignment: .leading)
+        .overlay(alignment: .trailing) {
+            if !type.isAccessibilitySize {
+                BotanicalArt(motif: motif).frame(width: eyebrow == nil ? 91 : 110)
+                    .rotationEffect(.degrees(-7)).offset(x: 8)
+            }
+        }
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+    }
+}
+
+struct TintedSymbol: View {
+    let symbol: String
+    var pigment: Color?
+    @Environment(\.palette) private var p
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 18, weight: .medium))
+            .foregroundStyle(p.accent).frame(width: 38, height: 38)
+            .background((pigment ?? p.accent).opacity(p.soft ? 0.14 : 0), in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
 struct SectionHeader: View {
     let key: String
     var count: Int?
+    @Environment(\.palette) private var p
     init(_ key: String, count: Int? = nil) { self.key = key; self.count = count }
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(localized(key)).font(.headline)
+            Text(localized(key)).font(Layout.subheading).foregroundStyle(p.ink)
             if let count {
-                Text(count, format: .number).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                Text(count, format: .number).font(.subheadline.monospacedDigit()).foregroundStyle(p.muted)
             }
+            Rectangle().fill(p.rule).frame(height: 1).accessibilityHidden(true)
         }.accessibilityAddTraits(.isHeader)
     }
 }
@@ -38,12 +90,12 @@ struct ProgressRing: View {
     @Environment(\.palette) var p
     var body: some View {
         ZStack {
-            Circle().stroke(p.accent.opacity(0.13), lineWidth: size * 0.09)
+            Circle().stroke(p.accent.opacity(0.14), lineWidth: size * 0.065)
             Circle().trim(from: 0, to: max(0, min(1, value)))
-                .stroke(p.accent, style: StrokeStyle(lineWidth: size * 0.09, lineCap: .round))
+                .stroke(p.accent.gradient, style: StrokeStyle(lineWidth: size * 0.065, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text(value, format: .percent.precision(.fractionLength(0)))
-                .font(.headline.monospacedDigit()).minimumScaleFactor(0.55).lineLimit(1).padding(5)
+                .font(Layout.heading).foregroundStyle(p.ink).minimumScaleFactor(0.55).lineLimit(1).padding(5)
         }.frame(width: size, height: size)
             .accessibilityElement(children: .combine).accessibilityLabel(localized("progress"))
             .accessibilityValue(value.formatted(.percent.precision(.fractionLength(0))))
@@ -52,17 +104,29 @@ struct ProgressRing: View {
 
 struct ProgressBar: View {
     let value: Double
-    var body: some View { ProgressView(value: min(1, max(0, value))).accessibilityLabel(localized("progress")) }
+    @Environment(\.palette) private var p
+    var body: some View {
+        let part = min(1, max(0, value))
+        Capsule().fill(p.accent.opacity(0.13)).frame(height: 6)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule().fill(p.accent.gradient).frame(width: proxy.size.width * CGFloat(part))
+                }
+            }
+            .accessibilityElement().accessibilityLabel(localized("progress"))
+            .accessibilityValue(part.formatted(.percent.precision(.fractionLength(0))))
+    }
 }
 
 struct StatisticCard: View {
     let key: String
     let value: String
+    @Environment(\.palette) private var p
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(value).font(Layout.value).monospacedDigit().contentTransition(.numericText())
-            Text(localized(key)).font(.subheadline).foregroundStyle(.secondary)
-        }.surface().accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(localized(key)).font(.subheadline).foregroundStyle(p.muted)
+            Text(value).font(Layout.value).foregroundStyle(p.ink).contentTransition(.numericText())
+        }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
     }
 }
 
@@ -74,11 +138,10 @@ struct FilterChip: View {
     var body: some View {
         Button(action: tap) {
             HStack(spacing: 5) {
-                if selected { Image(systemName: "checkmark") }
                 Text(name).font(.subheadline.weight(.medium))
             }.padding(.horizontal, 14).frame(minHeight: 44)
-                .background(selected ? p.accent.opacity(0.14) : p.card, in: Capsule())
-        }.foregroundStyle(selected ? p.accent : p.ink)
+                .background(selected ? p.accent : p.sheet, in: Capsule())
+        }.buttonStyle(.plain).foregroundStyle(selected ? p.onAccent : p.ink)
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -99,9 +162,13 @@ struct SearchField: View {
 struct EmptyStateView: View {
     var key: String
     var symbol = "sun.horizon"
+    @Environment(\.palette) private var p
     var body: some View {
-        Label(localized(key), systemImage: symbol).font(.callout).foregroundStyle(.secondary)
-            .padding(.vertical, 16).frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: 12) {
+            TintedSymbol(symbol: symbol)
+            Text(localized(key)).font(.callout).foregroundStyle(p.muted)
+        }
+        .padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -116,7 +183,12 @@ struct ErrorStateView: View {
     }
 }
 struct LoadingStateView: View {
-    var body: some View { ProgressView(localized("Loading")) }
+    var body: some View {
+        VStack(spacing: 14) {
+            BotanicalArt(motif: .cosmos).frame(width: 84)
+            ProgressView(localized("Loading"))
+        }.frame(maxWidth: .infinity, maxHeight: .infinity).notebook()
+    }
 }
 
 struct QuickAddButton: View {
@@ -156,12 +228,12 @@ struct GlassToolbar: View {
     @Environment(\.palette) var p
     var date: Date?
     var body: some View {
-        let actions = HStack(spacing: 4) {
-            Button(localized("focus"), systemImage: "timer") { app.sheet = .focus }
+        let actions = HStack(spacing: 6) {
+            Button(localized("focus"), systemImage: "timer") { app.sheet = .focus }.frame(minWidth: 44)
             Menu {
                 CreateMenu(date: date)
             } label: {
-                Label(localized("Add"), systemImage: "square.and.pencil")
+                Label(localized("Add"), systemImage: "square.and.pencil").frame(minWidth: 44)
             }
         }.labelStyle(.iconOnly).buttonStyle(.borderless).controlSize(.large).padding(.horizontal, 8).frame(
             minHeight: 50)

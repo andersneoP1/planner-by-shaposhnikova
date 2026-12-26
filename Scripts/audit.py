@@ -51,6 +51,12 @@ for p in (root / "Config").glob("*"):
                 assert key in catalogs["InfoPlist"]
         if p.suffix == ".xcprivacy":
             assert not data["NSPrivacyTracking"]
+for font in plistlib.loads((root / "Config/Info.plist").read_bytes())["UIAppFonts"]:
+    assert (root / "Resources" / font).read_bytes()[:4] == b"\x00\x01\x00\x00", font
+for motif in ("Cosmos", "Eucalyptus", "ForgetMeNot", "Meadow"):
+    folder = root / f"Resources/Assets.xcassets/{motif}.imageset"
+    asset = json.loads((folder / "Contents.json").read_text())["images"][0]
+    assert (folder / asset["filename"]).read_bytes()[25] == 6, motif
 images = 0
 for asset in (root / "Resources/Assets.xcassets").glob("*.appiconset/Contents.json"):
     image = json.loads(asset.read_text())["images"][0]

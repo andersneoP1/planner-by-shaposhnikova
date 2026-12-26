@@ -1,11 +1,16 @@
 import SwiftUI
 
 enum Layout {
-    static let radius: CGFloat = 22
+    static let radius: CGFloat = 24
     static let gutter: CGFloat = 18
     static let hit: CGFloat = 44
-    static let heading = Font.title2.weight(.semibold)
-    static let value = Font.system(.title, design: .rounded, weight: .semibold)
+    static func serif(_ size: CGFloat, relativeTo style: Font.TextStyle, italic: Bool = false) -> Font {
+        .custom(italic ? "NotoSerifDisplay-Italic" : "NotoSerifDisplay-Regular", size: size, relativeTo: style)
+    }
+    static let title = serif(37, relativeTo: .largeTitle)
+    static let heading = serif(23, relativeTo: .title2)
+    static let subheading = serif(21, relativeTo: .title3, italic: true)
+    static let value = serif(32, relativeTo: .title)
     static let motion = Animation.smooth(duration: 0.26)
 }
 
@@ -33,12 +38,19 @@ struct Palette: Sendable {
     let warning: Color
     let positive: Color
     let dark: Bool
+    let decorated: Bool
+    let soft: Bool
+    var onAccent: Color { dark ? .black : .white }
+    var rule: Color { ink.opacity(soft ? 0.12 : 0.32) }
+    var sheet: Color { card.opacity(soft ? 0.89 : 1) }
 
     init(theme: CustomTheme, scheme: ColorScheme, contrast: Bool, transparent: Bool) {
         let night = scheme == .dark
         dark = night
         let strong = contrast || theme.contrast
         let colors = ThemeColors(theme: theme, night: night, strong: strong)
+        decorated = !strong && transparent && theme.appearance != .oled
+        soft = !strong && transparent && theme.glass != .off
         background = Color(rgb: colors.background)
         card = Color(rgb: colors.card)
         accent = Color(rgb: colors.accent)
@@ -46,7 +58,7 @@ struct Palette: Sendable {
         muted = Color(rgb: colors.muted)
         warning = Color(rgb: colors.warning)
         positive = Color(rgb: colors.positive)
-        gap = theme.compact ? 9 : 16
+        gap = theme.compact ? 10 : 16
         glass = transparent && !strong ? theme.glass : .off
     }
 }
@@ -94,6 +106,7 @@ extension UserPreferences {
         case "time": formatter.dateFormat = hours24 ? "HH:mm" : "h:mm a"
         case "month": formatter.setLocalizedDateFormatFromTemplate("MMMM yyyy")
         case "day": formatter.setLocalizedDateFormatFromTemplate("EEEE d MMMM")
+        case "weekday": formatter.setLocalizedDateFormatFromTemplate("EEEE")
         case "short": formatter.setLocalizedDateFormatFromTemplate("EE")
         default: formatter.setLocalizedDateFormatFromTemplate(numericDates ? "ddMMyyyy" : "d MMM yyyy")
         }
@@ -108,5 +121,111 @@ extension Binding where Value == Int {
 extension Binding where Value == Int? {
     func paint(_ fallback: Int) -> Binding<Color> {
         .init(get: { Color(rgb: wrappedValue ?? fallback) }, set: { wrappedValue = $0.rgb })
+    }
+}
+
+enum Botanical: String {
+    case cosmos = "Cosmos"
+    case eucalyptus = "Eucalyptus"
+    case blue = "ForgetMeNot"
+    case meadow = "Meadow"
+
+    var pigment: Color {
+        switch self {
+        case .cosmos: Color(rgb: 0xA289C4)
+        case .eucalyptus: Color(rgb: 0x93A673)
+        case .blue: Color(rgb: 0x809ECB)
+        case .meadow: Color(rgb: 0xDEB766)
+        }
+    }
+
+    static func page(for kind: Kind) -> Botanical {
+        switch kind {
+        case .habit, .task: .eucalyptus
+        case .event, .note: .blue
+        case .journal: .cosmos
+        case .goal: .meadow
+        }
+    }
+}
+
+struct BotanicalArt: View {
+    let motif: Botanical
+    var body: some View {
+        Image(decorative: motif.rawValue).resizable().scaledToFit()
+            .accessibilityHidden(true).allowsHitTesting(false)
+    }
+}
+
+/// Soft washes stay at the edges so that the middle of the page remains readable.
+struct Paper: View {
+    @Environment(\.palette) private var p
+    let motif: Botanical
+
+    var body: some View {
+        ZStack {
+            p.background
+            if p.decorated {
+                GeometryReader { proxy in
+                    let w = proxy.size.width
+                    let h = proxy.size.height
+                    let span = min(w, h * 0.8)
+                    wash(motif.pigment, span: span, angle: -38)
+                        .position(x: w * 0.83, y: h * 0.13)
+                    wash(p.accent, span: span * 0.9, angle: 27)
+                        .opacity(0.34).position(x: w * 0.14, y: h * 0.92)
+                    wash(Color(rgb: 0xDA98A3), span: span * 0.73, angle: 61)
+                        .opacity(0.53).position(x: w * 0.99, y: h * 0.66)
+                }
+            }
+        }.clipped().ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    private func wash(_ color: Color, span: CGFloat, angle: Double) -> some View {
+        EllipticalGradient(
+            colors: [color.opacity(p.dark ? 0.21 : 0.39), color.opacity(0.12), color.opacity(0)],
+            center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5
+        )
+        .frame(width: span * 1.25, height: span * 0.68).rotationEffect(.degrees(angle))
+    }
+}
+
+private struct NotebookPage: ViewModifier {
+    @Environment(\.palette) var p
+    let motif: Botanical
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(.hidden)
+            .background { Paper(motif: motif) }
+            .listSectionSpacing(.compact)
+            .environment(\.defaultMinListRowHeight, Layout.hit)
+            .tint(p.accent)
+    }
+}
+
+private struct PaperRow: ViewModifier {
+    @Environment(\.palette) var p
+    func body(content: Content) -> some View {
+        content.listRowBackground(p.sheet).listRowSeparatorTint(p.rule)
+    }
+}
+
+extension View {
+    func notebook(_ motif: Botanical = .cosmos) -> some View { modifier(NotebookPage(motif: motif)) }
+    func paperRow() -> some View { modifier(PaperRow()) }
+    func titleRow() -> some View {
+        listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets())
+    }
+
+    func journalTitle(_ text: String, brand: Bool = false) -> some View {
+        navigationTitle(text).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(brand ? Product.name : text)
+                        .font(Layout.serif(21, relativeTo: .headline, italic: brand))
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                        .accessibilityHidden(brand)
+                }
+            }
     }
 }

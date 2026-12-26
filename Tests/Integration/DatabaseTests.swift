@@ -1,7 +1,19 @@
 import XCTest
+import UIKit
 @testable import Luma
 
 final class DatabaseTests: XCTestCase {
+    @MainActor
+    func testBundledArtworkAndTypography() {
+        for name in ["NotoSerifDisplay-Regular", "NotoSerifDisplay-Italic"] {
+            XCTAssertNotNil(UIFont(name: name, size: 24), name)
+        }
+        for motif in [Botanical.cosmos, .eucalyptus, .blue, .meadow] {
+            XCTAssertNotNil(UIImage(named: motif.rawValue), motif.rawValue)
+        }
+        XCTAssertNotNil(UIColor(named: "Paper"))
+    }
+
     @MainActor
     func testReopenOnDisk() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

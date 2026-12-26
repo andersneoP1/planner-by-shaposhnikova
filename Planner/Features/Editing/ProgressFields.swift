@@ -9,7 +9,7 @@ struct HabitFields: View {
             Stepper("\(localized("Target")) · \(item.habit.target)", value: $item.habit.target, in: 1...10000)
             TextField(localized("Unit"), text: $item.habit.unit)
             DisclosureGroup(localized("Weekdays")) { WeekdayPicker(days: $item.habit.weekdays) }
-        }
+        }.paperRow()
         let c = app.calendar
         if let day = item.date, c.startOfDay(for: day) <= app.now {
             let streak = Streak(item, through: app.now, calendar: c)
@@ -39,7 +39,7 @@ struct HabitFields: View {
                         }
                     }
                 }
-            }
+            }.paperRow()
         }
     }
 }
@@ -63,18 +63,18 @@ struct GoalFields: View {
             } else {
                 Text(localized("goalFormula")).font(.footnote).foregroundStyle(.secondary)
             }
-        }
+        }.paperRow()
         Section(localized("Milestones")) {
             ForEach($item.goal.milestones) { $step in
                 Toggle(isOn: $step.done) { TextField(localized("Title"), text: $step.title) }
             }.onDelete { item.goal.milestones.remove(atOffsets: $0) }
             Button(localized("Add"), systemImage: "plus") { item.goal.milestones.append(GoalMilestone()) }
-        }
+        }.paperRow()
         Section(localized("Linked tasks")) {
             let tasks = app.book.linked(item.id)
             if tasks.isEmpty { Text(localized("linkHint")).foregroundStyle(.secondary) }
             ForEach(tasks) { task in Label(task.title, systemImage: task.done ? "checkmark.circle.fill" : "circle") }
-        }
+        }.paperRow()
         if !item.goal.history.isEmpty {
             Section(localized("History")) {
                 ForEach(item.goal.history.reversed()) { change in
@@ -82,7 +82,7 @@ struct GoalFields: View {
                         app.prefs.format(change.date),
                         value: change.fraction.formatted(.percent.precision(.fractionLength(1))))
                 }
-            }
+            }.paperRow()
         }
     }
 }
@@ -98,6 +98,6 @@ struct JournalFields: View {
             TextField(localized("Gratitude"), text: $entry.gratitude, axis: .vertical)
             TextField(localized("review"), text: $entry.reflection, axis: .vertical)
             TextField(localized("Thoughts"), text: $entry.thoughts, axis: .vertical)
-        }
+        }.paperRow()
     }
 }

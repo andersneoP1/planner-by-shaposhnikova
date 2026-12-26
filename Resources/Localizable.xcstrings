@@ -2848,13 +2848,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow reminders for tasks, habits, goals, timers and a morning and evening check-in. You can adjust each type separately."
+            "value": "Get reminders about plans, habits and focus sessions. You can choose when to receive them in Profile."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разрешите напоминания о задачах, привычках, целях, таймере и подведении итогов. Каждый тип можно настроить отдельно."
+            "value": "Получайте напоминания о планах, привычках и сеансах фокуса. Время можно выбрать в профиле."
           }
         }
       }
@@ -3263,6 +3263,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Для iCloud нужна подписанная сборка с CloudKit."
+          }
+        }
+      }
+    },
+    "collections": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collections"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коллекции"
           }
         }
       }
@@ -3919,13 +3936,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Give your day a little shape. Bring your plans, habits and reflections together, one day at a time."
+            "value": "Keep your plans, habits and thoughts together in a personal journal."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Соберите в одном месте планы, привычки и мысли о прошедшем дне."
+            "value": "Личный ежедневник для ваших планов, привычек и мыслей."
           }
         }
       }
@@ -3936,13 +3953,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick what you want to make time for. These sections will appear first in Plan."
+            "value": "What matters most to you? Your choices will appear first in Plan."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите, чему хотите уделять время. Эти разделы будут выше в «Планах»."
+            "value": "Что для вас важнее всего? Эти разделы появятся первыми в «Планах»."
           }
         }
       }
@@ -3970,13 +3987,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can use the planner offline, without an account. These options are up to you."
+            "value": "Your journal works offline. You can set up reminders now or later."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ежедневник работает без интернета и регистрации. Вы сами решаете, что подключить."
+            "value": "Ежедневник работает без интернета. Напоминания можно настроить сейчас или позже."
           }
         }
       }
@@ -4514,13 +4531,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A day to shape"
+            "value": "A day to plan"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "День открыт для планов"
+            "value": "День для планов"
           }
         }
       }

@@ -8,22 +8,25 @@ async function icon(name, [sky, dusk, shade, sun, edge]) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
     <defs>
       <linearGradient id="sky" x1="0" x2="0.76" y1="0" y2="1">
-        <stop stop-color="#${sky}"/><stop offset="1" stop-color="#${dusk}"/>
+        <stop stop-color="#fffaf1"/><stop offset="1" stop-color="#${sky}"/>
       </linearGradient>
-      <linearGradient id="paper" x2="0.34" y2="1">
-        <stop stop-color="#fff"/><stop offset="1" stop-color="#${edge}"/>
+      <radialGradient id="wash" cx=".7" cy=".32" r=".57">
+        <stop stop-color="#${edge}" stop-opacity=".8"/><stop offset="1" stop-color="#${edge}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="paper" x2="0.55" y2="1">
+        <stop stop-color="#${dusk}"/><stop offset="1" stop-color="#${shade}"/>
       </linearGradient>
-      <linearGradient id="disc" x2="0.2" y2="1">
-        <stop stop-color="#fff3ca"/><stop offset="1" stop-color="#${sun}"/>
+      <linearGradient id="disc" x2="0.6" y2="1">
+        <stop stop-color="#ffe6ac"/><stop offset="1" stop-color="#${sun}"/>
       </linearGradient>
     </defs>
     <rect width="1024" height="1024" fill="url(#sky)"/>
-    <circle cx="468" cy="374" r="189" fill="url(#disc)"/>
-    <path d="M170 424C274 404 408 445 506 561Q529 589 538 681L539 843C443 748 342 715 207 709Q159 708 159 659V455Q159 432 170 424" fill="#${shade}" opacity=".28"/>
-    <path d="M185 381C291 386 416 437 501 536L501 805C415 723 316 679 190 673Q149 671 149 628V419Q149 379 185 381" fill="url(#paper)"/>
-    <path d="M501 805L501 536L763 280Q811 235 834 276Q850 308 822 348L596 785Q562 850 501 805" fill="#${shade}" opacity=".40"/>
-    <path d="M501 805C536 824 580 816 606 783L874 342C915 273 838 217 785 271L501 536Z" fill="#fff"/>
-    <path d="M501 805C532 735 600 626 768 581L821 571L742 704C650 723 579 757 501 805Z" fill="#${edge}" opacity=".8"/>
+    <rect width="1024" height="1024" fill="url(#wash)"/>
+    <circle cx="481" cy="355" r="181" fill="url(#disc)"/>
+    <path d="M145 435Q145 392 190 401C330 415 419 459 497 556L497 824C405 743 293 695 185 692Q145 692 145 651Z" fill="url(#paper)"/>
+    <path d="M526 824V556L805 268C851 221 921 267 885 330L618 774Q582 834 526 824Z" fill="url(#paper)"/>
+    <path d="M526 824Q627 686 821 609L764 708C671 735 584 774 526 824Z" fill="#${dusk}"/>
+    <path d="M167 727C269 731 378 770 497 846Q347 790 196 784Q167 783 167 755Z" fill="#${dusk}"/>
   </svg>`
   for (const preview of [false, true]) {
     const folder = root + '/' + name + (preview ? 'Preview.imageset' : '.appiconset')
@@ -39,8 +42,8 @@ async function icon(name, [sky, dusk, shade, sun, edge]) {
 async function draw() {
   await fs.mkdir(root, {recursive:true})
   await fs.writeFile(root + '/Contents.json', JSON.stringify({info},null,2) + '\n')
-  await icon('AppIcon', ['B6ABFF', '45349D', '251E6F', 'FFAF6D', 'DDD9FF'])
-  await icon('OceanIcon', ['51CDE7', '085298', '07336F', 'FFAC67', 'BDEAFF'])
-  await icon('ForestIcon', ['69C7A1', '0A453F', '063630', 'FFC652', 'C5F6DE'])
+  await icon('AppIcon', ['F2EBE2', '977AB1', '513A68', 'D28970', 'CBB7DE'])
+  await icon('OceanIcon', ['E1E7F0', '7595BF', '294968', 'D98A7F', 'ADC6DC'])
+  await icon('ForestIcon', ['EBEEE2', '95A775', '395841', 'CA8450', 'BCCBA7'])
 }
 draw().catch(error => { console.error(error); process.exitCode = 1 })

@@ -66,19 +66,20 @@ struct CalendarDayCell: View {
         } label: {
             VStack(spacing: 4) {
                 if label {
-                    Text(app.prefs.format(date, "short")).font(.caption2.weight(.medium)).minimumScaleFactor(0.5)
+                    Text(app.prefs.format(date, "short").uppercased()).font(.caption2.weight(.medium)).minimumScaleFactor(0.5)
                         .lineLimit(1)
                 }
-                Text("\(c.component(.day, from: date))").font(.body.weight(selected ? .bold : .regular))
+                Text("\(c.component(.day, from: date))").font(Layout.serif(label ? 21 : 18, relativeTo: .body))
                     .lineLimit(1).minimumScaleFactor(0.55).monospacedDigit()
                 HStack(spacing: 3) {
-                    if hasTask { Circle().fill(p.accent).frame(width: 5, height: 5) }
-                    if hasEvent { Rectangle().fill(p.positive).frame(width: 5, height: 5) }
+                    if hasTask { Circle().fill(selected ? p.onAccent : p.accent).frame(width: 5, height: 5) }
+                    if hasEvent { Rectangle().fill(selected ? p.onAccent : p.positive).frame(width: 5, height: 5) }
                 }.frame(height: 5)
             }
-            .frame(maxWidth: .infinity, minHeight: label ? 66 : 44)
-            .background(selected || targeted ? p.accent.opacity(0.15) : .clear, in: .rect(cornerRadius: 16))
-            .overlay { if c.isDateInToday(date) { RoundedRectangle(cornerRadius: 16).stroke(p.accent) } }
+            .frame(maxWidth: .infinity, minHeight: label ? 70 : 44)
+            .foregroundStyle(selected ? p.onAccent : p.ink)
+            .background(selected ? p.accent : targeted ? p.accent.opacity(0.18) : .clear, in: Capsule())
+            .overlay { if c.isDateInToday(date) && !selected { Capsule().strokeBorder(p.accent) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -120,7 +121,7 @@ struct MarkedMonth: View {
                     .frame(width: 44, height: 44)
                     .disabled(start.map { first <= $0 } ?? false)
                 Spacer()
-                Text(app.prefs.format(date, "month").capitalized).font(.headline)
+                Text(app.prefs.format(date, "month").capitalized).font(Layout.subheading)
                 Spacer()
                 Button(localized("Next"), systemImage: "chevron.right") { move(1) }
                     .frame(width: 44, height: 44)
@@ -139,10 +140,10 @@ struct MarkedMonth: View {
                         date = value
                     } label: {
                         VStack(spacing: 4) {
-                            Text(String(number)).font(.callout).minimumScaleFactor(0.6).lineLimit(1)
+                            Text(String(number)).font(Layout.serif(17, relativeTo: .body)).minimumScaleFactor(0.6).lineLimit(1)
                             Circle().fill(markedDay ? p.positive : .clear).frame(width: 5, height: 5)
                         }.frame(maxWidth: .infinity, minHeight: 44)
-                            .background(selected ? p.accent.opacity(0.15) : .clear, in: .rect(cornerRadius: 12))
+                            .background(selected ? p.accent.opacity(0.16) : .clear, in: Capsule())
                     }
                     .disabled(value < lower || value > upper)
                     .accessibilityLabel(app.prefs.format(value))

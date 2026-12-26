@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C11DF66D5CE140AF8D7DC511 /* NotoSerifDisplay.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6860F95204D657C888BBAD9D /* NotoSerifDisplay.ttf */; };
+		16525DDF618A602016897096 /* NotoSerifDisplay-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 31FE3E4766CB619F92BB1471 /* NotoSerifDisplay-Italic.ttf */; };
+		8F7D412D17FC413628F0C97E /* NotoSerifDisplay-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5C98FEB34D426FAEC08A70F7 /* NotoSerifDisplay-OFL.txt */; };
 		06B3DE2E277BD7B394CA4C60 /* Planner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B67E9E865FF8A3F50AD228 /* Planner.swift */; };
 		18374DC2EB3AA24234A320F5 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD544A7398606AB955FFA1C5 /* Models.swift */; };
 		1952164814FB8B8905EECDFD /* Database.swift in Sources */ = {isa = PBXBuildFile; fileRef = 771967F5FE7B83396F5AD503 /* Database.swift */; };
@@ -100,6 +103,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6860F95204D657C888BBAD9D /* NotoSerifDisplay.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "NotoSerifDisplay.ttf"; sourceTree = "<group>"; };
+		31FE3E4766CB619F92BB1471 /* NotoSerifDisplay-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "NotoSerifDisplay-Italic.ttf"; sourceTree = "<group>"; };
+		5C98FEB34D426FAEC08A70F7 /* NotoSerifDisplay-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "NotoSerifDisplay-OFL.txt"; sourceTree = "<group>"; };
 		069B73433E1DE1BADAA03171 /* PlannerWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerWidgets.swift; sourceTree = "<group>"; };
 		0DA4FE973CB4996297E9C179 /* PlannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerTests.swift; sourceTree = "<group>"; };
 		118C74CEC60C99CA7BE9087F /* ItemEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemEditor.swift; sourceTree = "<group>"; };
@@ -381,6 +387,9 @@
 			children = (
 				A8691C26A4D175D12CD98BC0 /* AppShortcuts.xcstrings */,
 				52216F5C33E47EAAD7C47257 /* Assets.xcassets */,
+				6860F95204D657C888BBAD9D /* NotoSerifDisplay.ttf */,
+				31FE3E4766CB619F92BB1471 /* NotoSerifDisplay-Italic.ttf */,
+				5C98FEB34D426FAEC08A70F7 /* NotoSerifDisplay-OFL.txt */,
 				8C17A691A7F9C312DF1E13C7 /* InfoPlist.xcstrings */,
 				567D0A5109ACB6AAF891F68D /* Localizable.xcstrings */,
 			);
@@ -561,6 +570,9 @@
 			files = (
 				725C8EBFF93738BA3BC139D1 /* AppShortcuts.xcstrings in Resources */,
 				DE6C85DFDAB526CCCFA4B4A1 /* Assets.xcassets in Resources */,
+				C11DF66D5CE140AF8D7DC511 /* NotoSerifDisplay.ttf in Resources */,
+				16525DDF618A602016897096 /* NotoSerifDisplay-Italic.ttf in Resources */,
+				8F7D412D17FC413628F0C97E /* NotoSerifDisplay-OFL.txt in Resources */,
 				CA1D69C65B0B60F55CADB8D7 /* InfoPlist.xcstrings in Resources */,
 				92CB402F562892A74A1E5157 /* Localizable.xcstrings in Resources */,
 				780E9818B60A102D10017A92 /* PrivacyInfo.xcprivacy in Resources */,
