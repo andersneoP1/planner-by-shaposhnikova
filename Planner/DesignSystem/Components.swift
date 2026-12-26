@@ -27,7 +27,7 @@ extension View {
 
 struct PageHeading: View {
     let title: String
-    let motif: Botanical
+    let motif: Illustration
     var eyebrow: String?
     var signature: String?
     @Environment(\.palette) private var p
@@ -46,12 +46,12 @@ struct PageHeading: View {
                     .foregroundStyle(p.accent).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.trailing, type.isAccessibilitySize ? 0 : 88)
+        .padding(.trailing, type.isAccessibilitySize ? 0 : 96)
         .frame(maxWidth: .infinity, minHeight: eyebrow == nil ? 85 : 106, alignment: .leading)
         .overlay(alignment: .trailing) {
             if !type.isAccessibilitySize {
-                BotanicalArt(motif: motif).frame(width: eyebrow == nil ? 91 : 110)
-                    .rotationEffect(.degrees(-7)).offset(x: 8)
+                BotanicalArt(motif: motif).frame(width: eyebrow == nil ? 89 : 98)
+                    .rotationEffect(.degrees(-4)).offset(x: 4)
             }
         }
         .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
@@ -164,10 +164,15 @@ struct SearchField: View {
 struct EmptyStateView: View {
     var key: String
     var symbol = "sun.horizon"
+    var illustration: Illustration?
     @Environment(\.palette) private var p
     var body: some View {
         HStack(spacing: 12) {
-            TintedSymbol(symbol: symbol)
+            if let illustration {
+                BotanicalArt(motif: illustration).frame(width: 52)
+            } else {
+                TintedSymbol(symbol: symbol)
+            }
             Text(localized(key)).font(.callout).foregroundStyle(p.muted)
         }
         .padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
@@ -187,7 +192,7 @@ struct ErrorStateView: View {
 struct LoadingStateView: View {
     var body: some View {
         VStack(spacing: 14) {
-            BotanicalArt(motif: .cosmos).frame(width: 84)
+            Text(Product.name).font(Layout.serif(44, relativeTo: .largeTitle, italic: true))
             ProgressView(localized("Loading"))
         }.frame(maxWidth: .infinity, maxHeight: .infinity).notebook()
     }

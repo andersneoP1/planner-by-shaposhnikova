@@ -137,8 +137,8 @@ private struct FocusDial: View {
         .aspectRatio(1, contentMode: .fit).frame(maxWidth: 264)
         .overlay(alignment: .bottomLeading) {
             if !type.isAccessibilitySize {
-                BotanicalArt(motif: phase == .work ? .eucalyptus : .blue)
-                    .frame(width: 89).rotationEffect(.degrees(-64)).offset(x: -5, y: 4)
+                BotanicalArt(motif: .focusBloom)
+                    .frame(width: 87).rotationEffect(.degrees(-12)).offset(x: -5, y: 4)
             }
         }
     }

@@ -17,7 +17,7 @@ struct CalendarView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: p.gap) {
-                    PageHeading(title: localized("calendar"), motif: .blue)
+                    PageHeading(title: localized("calendar"), motif: .monthBloom)
                     Picker(localized("calendar"), selection: $mode) {
                         ForEach(CalendarMode.allCases, id: \.self) { Text(localized($0.rawValue)).tag($0) }
                     }.pickerStyle(.segmented)
@@ -118,7 +118,7 @@ struct CalendarView: View {
         let lines = (local.map { Line.local($0) } + system.map { Line.apple($0) }).sorted { $0.sort < $1.sort }
         if always || !lines.isEmpty {
             SectionHeaderDate(date: date)
-            if lines.isEmpty { EmptyStateView(key: "No events", symbol: "calendar") }
+            if lines.isEmpty { EmptyStateView(key: "No events", illustration: .freeDateBloom) }
             if mode == .day {
                 DayLoad(lines: lines, date: date)
             }

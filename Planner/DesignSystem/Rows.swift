@@ -34,7 +34,7 @@ struct TaskRow: View {
             } label: {
                 HStack(spacing: 10) {
                     if item.kind != .task {
-                        TintedSymbol(symbol: item.symbol, pigment: Botanical.page(for: item.kind).pigment)
+                        TintedSymbol(symbol: item.symbol, pigment: PaperTone.page(for: item.kind).pigment)
                     }
                     VStack(alignment: .leading, spacing: 5) {
                         Text(item.title).font(.body.weight(.medium)).strikethrough(item.done)
@@ -149,7 +149,7 @@ struct HabitCard: View {
                     TintedSymbol(
                         symbol: item.symbol,
                         pigment: item.color.map { Color(rgb: $0) }
-                            ?? Botanical.eucalyptus.pigment)
+                            ?? PaperTone.eucalyptus.pigment)
                     VStack(alignment: .leading) {
                         Text(item.title).font(.body.weight(.medium))
                         Text("\(amount) / \(item.habit.target) \(item.habit.unit)").font(.caption).foregroundStyle(
@@ -181,7 +181,7 @@ struct GoalCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    TintedSymbol(symbol: item.symbol, pigment: Botanical.meadow.pigment)
+                    TintedSymbol(symbol: item.symbol, pigment: PaperTone.meadow.pigment)
                     Text(item.title).font(.body.weight(.medium))
                     Spacer()
                     Text(value, format: .percent.precision(.fractionLength(0))).foregroundStyle(p.muted)

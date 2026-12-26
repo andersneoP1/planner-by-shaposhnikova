@@ -8,7 +8,8 @@ final class DatabaseTests: XCTestCase {
         for name in ["NotoSerifDisplay-Regular", "NotoSerifDisplay-Italic"] {
             XCTAssertNotNil(UIFont(name: name, size: 24), name)
         }
-        for motif in [Botanical.cosmos, .eucalyptus, .blue, .meadow] {
+        XCTAssertEqual(Illustration.allCases.count, 20)
+        for motif in Illustration.allCases {
             XCTAssertNotNil(UIImage(named: motif.rawValue), motif.rawValue)
         }
         XCTAssertNotNil(UIColor(named: "Paper"))

@@ -16,7 +16,7 @@ struct TodayView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: p.gap) {
                     PageHeading(
-                        title: title(for: day, today: today), motif: .cosmos,
+                        title: title(for: day, today: today), motif: .dayBloom,
                         eyebrow: app.prefs.format(day, today ? "day" : "date"),
                         signature: today && !app.prefs.name.clean.isEmpty ? app.prefs.name.clean : nil)
                     WeekStrip(day: day)
@@ -103,7 +103,7 @@ struct TodayView: View {
                 app.sheet = .focus
             } label: {
                 HStack {
-                    TintedSymbol(symbol: "timer", pigment: Botanical.meadow.pigment)
+                    TintedSymbol(symbol: "timer", pigment: PaperTone.meadow.pigment)
                     Text(localized("focus")).font(Layout.subheading)
                     Spacer()
                     Text("\(seconds / 60) \(localized("min"))").font(.subheadline.monospacedDigit())
@@ -121,7 +121,7 @@ struct TodayView: View {
                     }
                 } label: {
                     HStack {
-                        TintedSymbol(symbol: "moon.stars", pigment: Botanical.cosmos.pigment)
+                        TintedSymbol(symbol: "moon.stars", pigment: PaperTone.cosmos.pigment)
                         Text(localized("review")).font(Layout.subheading)
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(p.muted)
@@ -157,7 +157,7 @@ private struct DaySummary: View {
         stack {
             if total == 0 {
                 if !type.isAccessibilitySize {
-                    BotanicalArt(motif: .eucalyptus).frame(width: 76).rotationEffect(.degrees(-20))
+                    BotanicalArt(motif: .openDayBloom).frame(width: 77)
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text(localized("openDay")).font(Layout.heading).foregroundStyle(p.ink)

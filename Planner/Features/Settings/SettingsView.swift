@@ -8,7 +8,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                PageHeading(title: localized("profile"), motif: .cosmos).titleRow()
+                PageHeading(title: localized("profile"), motif: .profileBloom).titleRow()
                 Section {
                     HStack(spacing: 12) {
                         TintedSymbol(symbol: "person")

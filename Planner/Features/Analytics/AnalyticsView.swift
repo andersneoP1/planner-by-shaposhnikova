@@ -26,7 +26,7 @@ struct AnalyticsView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: p.gap) {
-                    PageHeading(title: localized("progress"), motif: .meadow)
+                    PageHeading(title: localized("progress"), motif: .reportBloom)
                     ScrollView(.horizontal) {
                         HStack {
                             ForEach(Period.allCases, id: \.self) { value in
@@ -42,7 +42,7 @@ struct AnalyticsView: View {
                     }
                     if let report {
                         if app.book.items.isEmpty && app.book.sessions.isEmpty {
-                            EmptyStateView(key: "No activity", symbol: "chart.bar")
+                            EmptyStateView(key: "No activity", illustration: .emptyReportGrass)
                         }
                         summary(report)
                         trend(report)

@@ -36,7 +36,7 @@ struct ItemEditor: View {
                 HStack(spacing: 10) {
                     TextField(localized("Title"), text: $draft.title, axis: .vertical)
                         .font(Layout.heading).accessibilityIdentifier("title")
-                    BotanicalArt(motif: Botanical.page(for: draft.kind)).frame(width: 48)
+                    BotanicalArt(motif: Illustration.editor(for: draft.kind)).frame(width: 51)
                 }
                 if draft.kind == .note {
                     Toggle(localized("Pin"), isOn: $draft.note.pinned)
@@ -119,7 +119,7 @@ struct ItemEditor: View {
                 }.paperRow()
             }
         }
-        .notebook(Botanical.page(for: draft.kind))
+        .notebook(PaperTone.page(for: draft.kind))
         .journalTitle(localized(draft.kind.rawValue))
         .navigationDestination(isPresented: $organizers) { OrganizeView() }
         .toolbar {

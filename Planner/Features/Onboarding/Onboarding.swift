@@ -11,13 +11,14 @@ struct Onboarding: View {
     @State private var theme = CustomTheme.presets[2]
     @State private var working = false
 
-    private var motif: Botanical { [.cosmos, .eucalyptus, .blue, .meadow][page] }
+    private var motif: PaperTone { [.cosmos, .eucalyptus, .blue, .meadow][page] }
+    private var artwork: Illustration { [.welcomeBloom, .interestBranch, .styleBloom, .reminderBloom][page] }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    BotanicalArt(motif: motif)
+                    BotanicalArt(motif: artwork)
                         .frame(height: page == 0 ? 182 : 82)
                         .padding(.top, page == 0 ? 18 : 0)
                     Text(page == 0 ? Product.name : localized("introTitle.\(page)"))
@@ -89,7 +90,7 @@ struct Onboarding: View {
                         if !goals.insert(kind).inserted { goals.remove(kind) }
                     } label: {
                         HStack(spacing: 12) {
-                            TintedSymbol(symbol: kind.symbol, pigment: Botanical.page(for: kind).pigment)
+                            TintedSymbol(symbol: kind.symbol, pigment: PaperTone.page(for: kind).pigment)
                             Text(localized(kind.rawValue)).foregroundStyle(p.ink)
                             Spacer()
                             Image(systemName: goals.contains(kind) ? "checkmark.circle.fill" : "circle")

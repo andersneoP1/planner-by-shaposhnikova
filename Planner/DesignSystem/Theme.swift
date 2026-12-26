@@ -124,11 +124,8 @@ extension Binding where Value == Int? {
     }
 }
 
-enum Botanical: String {
-    case cosmos = "Cosmos"
-    case eucalyptus = "Eucalyptus"
-    case blue = "ForgetMeNot"
-    case meadow = "Meadow"
+enum PaperTone {
+    case cosmos, eucalyptus, blue, meadow
 
     var pigment: Color {
         switch self {
@@ -139,7 +136,7 @@ enum Botanical: String {
         }
     }
 
-    static func page(for kind: Kind) -> Botanical {
+    static func page(for kind: Kind) -> PaperTone {
         switch kind {
         case .habit, .task: .eucalyptus
         case .event, .note: .blue
@@ -149,8 +146,43 @@ enum Botanical: String {
     }
 }
 
+/// Each piece of artwork belongs to a single place, independently of the page's background tint.
+enum Illustration: String, CaseIterable {
+    case welcomeBloom = "Cosmos"
+    case interestBranch = "Eucalyptus"
+    case styleBloom = "Iris"
+    case reminderBloom = "Orchid"
+    case dayBloom = "Peony"
+    case openDayBloom = "Daisy"
+    case monthBloom = "ForgetMeNot"
+    case planBloom = "AppleBlossom"
+    case reportBloom = "Poppy"
+    case profileBloom = "Lilac"
+    case focusBloom = "Bellflower"
+    case taskBloom = "Tulip"
+    case eventBloom = "Dahlia"
+    case journalBloom = "Magnolia"
+    case noteBloom = "Pansy"
+    case goalBloom = "Sunflower"
+    case habitBloom = "Cornflower"
+    case freeDateBloom = "Daffodil"
+    case emptyReportGrass = "Meadow"
+    case emptyInboxBloom = "Lily"
+
+    static func editor(for kind: Kind) -> Illustration {
+        switch kind {
+        case .task: .taskBloom
+        case .event: .eventBloom
+        case .habit: .habitBloom
+        case .goal: .goalBloom
+        case .journal: .journalBloom
+        case .note: .noteBloom
+        }
+    }
+}
+
 struct BotanicalArt: View {
-    let motif: Botanical
+    let motif: Illustration
     var body: some View {
         Image(decorative: motif.rawValue).resizable().scaledToFit()
             .accessibilityHidden(true).allowsHitTesting(false)
@@ -160,7 +192,7 @@ struct BotanicalArt: View {
 /// Soft washes stay at the edges so that the middle of the page remains readable.
 struct Paper: View {
     @Environment(\.palette) private var p
-    let motif: Botanical
+    let motif: PaperTone
 
     var body: some View {
         ZStack {
@@ -192,7 +224,7 @@ struct Paper: View {
 
 private struct NotebookPage: ViewModifier {
     @Environment(\.palette) var p
-    let motif: Botanical
+    let motif: PaperTone
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
@@ -211,7 +243,7 @@ private struct PaperRow: ViewModifier {
 }
 
 extension View {
-    func notebook(_ motif: Botanical = .cosmos) -> some View { modifier(NotebookPage(motif: motif)) }
+    func notebook(_ motif: PaperTone = .cosmos) -> some View { modifier(NotebookPage(motif: motif)) }
     func paperRow() -> some View { modifier(PaperRow()) }
     func titleRow() -> some View {
         listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets())

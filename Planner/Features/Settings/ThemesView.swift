@@ -182,7 +182,7 @@ struct ThemePreview: View {
             HStack {
                 Text(theme.name).font(Layout.heading).foregroundStyle(p.ink)
                 Spacer()
-                BotanicalArt(motif: .cosmos).frame(width: 48)
+                Circle().fill(p.accent).frame(width: 24, height: 24).accessibilityHidden(true)
             }
             Label(localized("today"), systemImage: "sun.max.fill")
                 .font(.headline).foregroundStyle(p.accent).frame(maxWidth: .infinity, alignment: .leading)

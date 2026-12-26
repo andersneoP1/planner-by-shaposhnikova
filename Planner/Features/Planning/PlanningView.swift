@@ -9,12 +9,12 @@ struct PlanningView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: p.gap) {
-                    PageHeading(title: localized("plan"), motif: .eucalyptus)
+                    PageHeading(title: localized("plan"), motif: .planBloom)
                     NavigationLink {
                         TaskBrowser(initial: .inbox)
                     } label: {
                         HStack(spacing: 12) {
-                            TintedSymbol(symbol: "checklist", pigment: Botanical.eucalyptus.pigment)
+                            TintedSymbol(symbol: "checklist", pigment: PaperTone.eucalyptus.pigment)
                             Text(localized("tasks")).font(Layout.heading)
                             Spacer()
                             Text(String(app.book.tasks(.inbox, now: app.now).count)).font(Layout.value)
@@ -94,7 +94,7 @@ struct PlanningView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            TintedSymbol(symbol: kind.symbol, pigment: Botanical.page(for: kind).pigment)
+                            TintedSymbol(symbol: kind.symbol, pigment: PaperTone.page(for: kind).pigment)
                             Spacer()
                             if app.canRead(kind) {
                                 Text(String(app.book.active(kind).count)).monospacedDigit().foregroundStyle(p.muted)
@@ -155,7 +155,7 @@ struct TaskBrowser: View {
                 }
             }.paperRow()
             Section {
-                if values.isEmpty { EmptyStateView(key: "No tasks") }
+                if values.isEmpty { EmptyStateView(key: "No tasks", illustration: .emptyInboxBloom) }
                 ForEach(values) { item in
                     if selecting {
                         Button {
@@ -281,7 +281,7 @@ struct CollectionView: View {
                         }
                     }.paperRow()
                 }
-                .notebook(Botanical.page(for: kind))
+                .notebook(PaperTone.page(for: kind))
                 .searchable(text: $query, prompt: Text(localized("Search")))
                 .toolbar {
                     Button(localized("Add"), systemImage: "plus") {

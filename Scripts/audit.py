@@ -1,4 +1,5 @@
 """Static checks only. Run at repository root with Python 3.10+."""
+import hashlib
 import json
 import plistlib
 import re
@@ -53,10 +54,21 @@ for p in (root / "Config").glob("*"):
             assert not data["NSPrivacyTracking"]
 for font in plistlib.loads((root / "Config/Info.plist").read_bytes())["UIAppFonts"]:
     assert (root / "Resources" / font).read_bytes()[:4] == b"\x00\x01\x00\x00", font
-for motif in ("Cosmos", "Eucalyptus", "ForgetMeNot", "Meadow"):
+# Every named location has one illustration, including each of the six editors.
+theme = (root / "Planner/DesignSystem/Theme.swift").read_text(encoding="utf-8")
+art = theme.split("enum Illustration:", 1)[1].split("static func editor", 1)[0]
+locations = re.findall(r'case (\w+) = "(\w+)"', art)
+assert len(locations) == len(set(name for _, name in locations)) == 20
+illustrations = set()
+for location, motif in locations:
+    assert len(re.findall(r"\." + location + r"\b", production)) == 1, location
     folder = root / f"Resources/Assets.xcassets/{motif}.imageset"
     asset = json.loads((folder / "Contents.json").read_text())["images"][0]
-    assert (folder / asset["filename"]).read_bytes()[25] == 6, motif
+    data = (folder / asset["filename"]).read_bytes()
+    assert data[25] == 6, motif
+    digest = hashlib.sha256(data).digest()
+    assert digest not in illustrations, f"Repeated illustration {motif}"
+    illustrations.add(digest)
 images = 0
 for asset in (root / "Resources/Assets.xcassets").glob("*.appiconset/Contents.json"):
     image = json.loads(asset.read_text())["images"][0]
@@ -77,4 +89,4 @@ scheme = ET.parse(project / "xcshareddata/xcschemes/Luma.xcscheme")
 assert len(scheme.findall(".//TestableReference")) == 2
 assert "IPHONEOS_DEPLOYMENT_TARGET = 26.0" in pbx
 print(f"Verified {len(src)} Swift file memberships, {len(catalogs['Localizable'])} localized messages, "
-      f"{images} icons, scheme, plists and manifest.")
+      f"{len(illustrations)} unique illustrations, {images} icons, scheme, plists and manifest.")
