@@ -129,7 +129,7 @@ struct TaskCard: View {
                 if item.id != items.first?.id { Divider() }
                 TaskRow(item: item, showDate: false).draggable(item.id.uuidString)
             }
-        }.surface()
+        }.surface(compact: true)
     }
 }
 
@@ -146,8 +146,10 @@ struct HabitCard: View {
                 app.open(item)
             } label: {
                 HStack {
-                    TintedSymbol(symbol: item.symbol, pigment: item.color.map { Color(rgb: $0) }
-                        ?? Botanical.eucalyptus.pigment)
+                    TintedSymbol(
+                        symbol: item.symbol,
+                        pigment: item.color.map { Color(rgb: $0) }
+                            ?? Botanical.eucalyptus.pigment)
                     VStack(alignment: .leading) {
                         Text(item.title).font(.body.weight(.medium))
                         Text("\(amount) / \(item.habit.target) \(item.habit.unit)").font(.caption).foregroundStyle(

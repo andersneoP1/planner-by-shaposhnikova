@@ -23,14 +23,18 @@ struct CalendarView: View {
                     }.pickerStyle(.segmented)
                     VStack(spacing: 10) {
                         HStack {
-                            Button { move(-1) } label: {
+                            Button {
+                                move(-1)
+                            } label: {
                                 Image(systemName: "chevron.left").frame(width: 44, height: 44)
                             }.accessibilityLabel(localized("Previous"))
                             Spacer(minLength: 0)
                             Text(app.prefs.format(date, "month").capitalized).font(Layout.heading)
                                 .foregroundStyle(p.ink).multilineTextAlignment(.center)
                             Spacer(minLength: 0)
-                            Button { move(1) } label: {
+                            Button {
+                                move(1)
+                            } label: {
                                 Image(systemName: "chevron.right").frame(width: 44, height: 44)
                             }.accessibilityLabel(localized("Next"))
                         }

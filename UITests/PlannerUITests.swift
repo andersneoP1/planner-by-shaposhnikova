@@ -52,9 +52,17 @@ final class PlannerUITests: XCTestCase {
         let row = app.buttons["complete.Read"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         capture("03-Task")
+        let review = app.buttons["dayReview"]
+        let plus = app.buttons["quickAdd"]
+        XCTAssertTrue(review.isHittable)
+        if app.frame.height >= 900 {
+            XCTAssertLessThanOrEqual(review.frame.maxY, plus.frame.minY)
+        }
         // SwiftUI exposes the whole row label, including an optional date, on its edit button.
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Read")).firstMatch)
         let title = app.textFields["title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 8))
+        capture("10-Editor")
         tap(title)
         XCTAssertEqual(title.value as? String, "Read")
         // Focus may initially place the caret before the first letter. Move it after the short title.
@@ -117,6 +125,19 @@ final class PlannerUITests: XCTestCase {
         XCTAssertTrue(target.isSelected)
     }
 
+    func testDarkAppearance() {
+        let app = launch()
+        tap(app.tabBars.buttons["Profile"])
+        tap(app.descendants(matching: .any)["themes"].firstMatch)
+        let midnight = app.buttons["theme.Midnight"]
+        for _ in 0..<5 where !midnight.isHittable { app.swipeUp() }
+        tap(midnight)
+        XCTAssertTrue(midnight.isSelected)
+        tap(app.tabBars.buttons["Today"])
+        XCTAssertTrue(app.buttons["quickAdd"].waitForExistence(timeout: 8))
+        capture("11-Dark")
+    }
+
     func testFocusDial() {
         let app = launch()
         tap(app.buttons["dayFocus"])
@@ -132,5 +153,8 @@ final class PlannerUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Сегодня"].waitForExistence(timeout: 8))
         capture("09-Russian")
         try app.performAccessibilityAudit(for: [.elementDetection, .sufficientElementDescription])
+        tap(app.tabBars.buttons["Календарь"])
+        XCTAssertTrue(app.segmentedControls.firstMatch.waitForExistence(timeout: 5))
+        capture("12-Month")
     }
 }

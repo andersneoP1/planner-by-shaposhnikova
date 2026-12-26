@@ -14,7 +14,8 @@ struct FocusView: View {
             Section {
                 VStack(spacing: 14) {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
-                        let remaining = clock.active ? clock.remaining(at: context.date) : config.duration(clock.phase) * 60
+                        let remaining =
+                            clock.active ? clock.remaining(at: context.date) : config.duration(clock.phase) * 60
                         FocusDial(
                             phase: clock.phase, seconds: remaining,
                             fraction: clock.active ? Double(remaining) / Double(max(1, clock.total)) : 1)
@@ -34,9 +35,11 @@ struct FocusView: View {
                             }
                             app.pulse()
                         } label: {
-                            Label(
-                                localized(!clock.active ? "Start" : clock.paused == nil ? "Pause" : "Resume"),
-                                systemImage: clock.end == nil ? "play.fill" : "pause.fill")
+                            HStack(spacing: 8) {
+                                Image(systemName: clock.end == nil ? "play.fill" : "pause.fill")
+                                    .font(.subheadline).accessibilityHidden(true)
+                                Text(localized(!clock.active ? "Start" : clock.paused == nil ? "Pause" : "Resume"))
+                            }.foregroundStyle(p.onAccent)
                         }.buttonStyle(.borderedProminent).controlSize(.large)
                         if clock.active {
                             Button(localized("Stop"), systemImage: "stop.fill", role: .destructive) { stop = true }
@@ -45,6 +48,8 @@ struct FocusView: View {
                     }
                 }.frame(maxWidth: .infinity).padding(.vertical, 8)
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
+            Section {
                 Picker(
                     localized("task"),
                     selection: Binding(

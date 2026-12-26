@@ -14,7 +14,7 @@ struct TodayView: View {
         let done = tasks.filter(\.done).count
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: p.gap + 5) {
+                LazyVStack(alignment: .leading, spacing: p.gap) {
                     PageHeading(
                         title: title(for: day, today: today), motif: .cosmos,
                         eyebrow: app.prefs.format(day, today ? "day" : "date"),
@@ -109,7 +109,7 @@ struct TodayView: View {
                     Text("\(seconds / 60) \(localized("min"))").font(.subheadline.monospacedDigit())
                         .foregroundStyle(p.muted)
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(p.muted)
-                }.surface()
+                }.surface(compact: true)
             }.buttonStyle(.plain).accessibilityIdentifier("dayFocus")
         case .review:
             if c.startOfDay(for: day) <= app.now {
@@ -125,14 +125,19 @@ struct TodayView: View {
                         Text(localized("review")).font(Layout.subheading)
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(p.muted)
-                    }.surface()
-                }.buttonStyle(.plain)
+                    }.surface(compact: true)
+                }.buttonStyle(.plain).accessibilityIdentifier("dayReview")
             }
         }
     }
 
     @ViewBuilder private func rows(_ key: String, _ values: [Item]) -> some View {
-        if !values.isEmpty { SectionHeader(key, count: values.count); TaskCard(items: values) }
+        if !values.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(key, count: values.count)
+                TaskCard(items: values)
+            }
+        }
     }
 }
 
@@ -145,7 +150,8 @@ private struct DaySummary: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        let stack = type.isAccessibilitySize
+        let stack =
+            type.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
             : AnyLayout(HStackLayout(spacing: 18))
         stack {
@@ -163,11 +169,13 @@ private struct DaySummary: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(localized(total == done ? "allDone" : total - done > 9 ? "busyDay" : "dayProgress"))
                         .font(Layout.heading).foregroundStyle(p.ink)
-                    Text("\(localized("completed")) \(done) · " +
-                        String.localizedStringWithFormat(localized("%lld tasks left"), Int64(total - done)))
-                        .font(.subheadline).foregroundStyle(p.muted)
+                    Text(
+                        "\(localized("completed")) \(done) · "
+                            + String.localizedStringWithFormat(localized("%lld tasks left"), Int64(total - done))
+                    )
+                    .font(.subheadline).foregroundStyle(p.muted)
                 }
             }
-        }.padding(.vertical, 5).surface()
+        }.padding(.vertical, total == 0 ? 5 : 0).surface()
     }
 }

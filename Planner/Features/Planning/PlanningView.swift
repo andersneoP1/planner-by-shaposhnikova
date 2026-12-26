@@ -43,7 +43,11 @@ struct PlanningView: View {
                     Button(localized("Search"), systemImage: "magnifyingglass") { app.sheet = .search }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu { CreateMenu() } label: { Label(localized("Add"), systemImage: "plus") }
+                    Menu {
+                        CreateMenu()
+                    } label: {
+                        Label(localized("Add"), systemImage: "plus")
+                    }
                 }
             }
         }

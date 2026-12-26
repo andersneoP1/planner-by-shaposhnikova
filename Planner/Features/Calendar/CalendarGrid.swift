@@ -66,7 +66,8 @@ struct CalendarDayCell: View {
         } label: {
             VStack(spacing: 4) {
                 if label {
-                    Text(app.prefs.format(date, "short").uppercased()).font(.caption2.weight(.medium)).minimumScaleFactor(0.5)
+                    Text(app.prefs.format(date, "short").uppercased()).font(.caption2.weight(.medium))
+                        .minimumScaleFactor(0.5)
                         .lineLimit(1)
                 }
                 Text("\(c.component(.day, from: date))").font(Layout.serif(label ? 21 : 18, relativeTo: .body))
@@ -140,7 +141,8 @@ struct MarkedMonth: View {
                         date = value
                     } label: {
                         VStack(spacing: 4) {
-                            Text(String(number)).font(Layout.serif(17, relativeTo: .body)).minimumScaleFactor(0.6).lineLimit(1)
+                            Text(String(number)).font(Layout.serif(17, relativeTo: .body)).minimumScaleFactor(0.6)
+                                .lineLimit(1)
                             Circle().fill(markedDay ? p.positive : .clear).frame(width: 5, height: 5)
                         }.frame(maxWidth: .infinity, minHeight: 44)
                             .background(selected ? p.accent.opacity(0.16) : .clear, in: Capsule())

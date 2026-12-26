@@ -31,7 +31,9 @@ struct Onboarding: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 Button {
-                    if page == 3 { finish() } else {
+                    if page == 3 {
+                        finish()
+                    } else {
                         withAnimation(reduced || !app.prefs.motion ? nil : Layout.motion) { page += 1 }
                     }
                 } label: {

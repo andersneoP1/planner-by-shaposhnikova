@@ -46,21 +46,24 @@ struct PhotoFields: View {
             }
             if working { ProgressView() }
         }.paperRow()
-        .confirmationDialog(
-            localized("deletePrompt"), isPresented: Binding(get: { remove != nil }, set: { if !$0 { remove = nil } }),
-            titleVisibility: .visible, presenting: remove
-        ) { id in
-            Button(localized("Delete"), role: .destructive) { photos.removeAll { $0.id == id } }
-        }
-        .task(id: selection) {
-            guard let selection else { return }
-            working = true
-            defer { working = false; self.selection = nil }
-            do {
-                guard let data = try await selection.loadTransferable(type: Data.self) else { throw DataIssue.invalid }
-                let bytes = try await Task.detached { try PhotoProcessor.jpeg(data) }.value
-                if !Task.isCancelled { photos.append(AttachmentMetadata(jpeg: bytes)) }
-            } catch { app.issue = localized("photoError") }
-        }
+            .confirmationDialog(
+                localized("deletePrompt"),
+                isPresented: Binding(get: { remove != nil }, set: { if !$0 { remove = nil } }),
+                titleVisibility: .visible, presenting: remove
+            ) { id in
+                Button(localized("Delete"), role: .destructive) { photos.removeAll { $0.id == id } }
+            }
+            .task(id: selection) {
+                guard let selection else { return }
+                working = true
+                defer { working = false; self.selection = nil }
+                do {
+                    guard let data = try await selection.loadTransferable(type: Data.self) else {
+                        throw DataIssue.invalid
+                    }
+                    let bytes = try await Task.detached { try PhotoProcessor.jpeg(data) }.value
+                    if !Task.isCancelled { photos.append(AttachmentMetadata(jpeg: bytes)) }
+                } catch { app.issue = localized("photoError") }
+            }
     }
 }

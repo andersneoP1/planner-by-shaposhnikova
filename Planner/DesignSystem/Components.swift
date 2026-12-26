@@ -1,10 +1,12 @@
 import SwiftUI
 
 private struct Surface: ViewModifier {
+    var compact: Bool
     @Environment(\.palette) var p
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: Layout.radius, style: .continuous)
-        content.padding(p.gap).frame(maxWidth: .infinity, alignment: .leading)
+        content.padding(.horizontal, p.gap).padding(.vertical, compact ? 10 : p.gap)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 shape.fill(p.sheet)
                     .shadow(color: p.ink.opacity(p.soft && !p.dark ? 0.045 : 0), radius: 12, y: 4)
@@ -14,7 +16,7 @@ private struct Surface: ViewModifier {
 }
 
 extension View {
-    func surface() -> some View { modifier(Surface()) }
+    func surface(compact: Bool = false) -> some View { modifier(Surface(compact: compact)) }
 
     func confirmRemoval(_ showing: Binding<Bool>, action: @escaping () -> Void) -> some View {
         confirmationDialog(localized("deletePrompt"), isPresented: showing, titleVisibility: .visible) {
