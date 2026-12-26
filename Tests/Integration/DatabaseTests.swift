@@ -4,7 +4,7 @@ import UIKit
 
 final class DatabaseTests: XCTestCase {
     @MainActor
-    func testBundledArtworkAndTypography() {
+    func testBundledArtworkAndTypography() throws {
         for name in ["NotoSerifDisplay-Regular", "NotoSerifDisplay-Italic"] {
             XCTAssertNotNil(UIFont(name: name, size: 24), name)
         }
@@ -13,6 +13,27 @@ final class DatabaseTests: XCTestCase {
             XCTAssertNotNil(UIImage(named: motif.rawValue), motif.rawValue)
         }
         XCTAssertNotNil(UIColor(named: "Paper"))
+        let atlas = try XCTUnwrap(UIImage(named: PeonyBloom.atlas)?.cgImage)
+        let poster = try XCTUnwrap(UIImage(named: Illustration.dayBloom.rawValue)?.cgImage)
+        XCTAssertEqual(atlas.width, PeonyBloom.columns * poster.width)
+        XCTAssertEqual(atlas.height, PeonyBloom.columns * poster.height)
+        XCTAssertEqual(atlas.width, atlas.height)
+    }
+
+    @MainActor
+    func testHomeBloomHasOneFiniteSchedule() {
+        var bloom = PeonyBloom()
+        let opening = Date(timeIntervalSince1970: 100)
+        XCTAssertEqual(bloom.frame(at: opening), 0)
+        bloom.start(at: opening)
+        XCTAssertEqual(bloom.ticks.count, 64)
+        XCTAssertEqual(bloom.frame(at: opening), 0)
+        for (index, tick) in bloom.ticks.enumerated() {
+            XCTAssertEqual(bloom.frame(at: tick), index)
+        }
+        let later = opening.addingTimeInterval(5)
+        bloom.start(at: later)
+        XCTAssertEqual(bloom.frame(at: later), 63)
     }
 
     @MainActor

@@ -69,6 +69,13 @@ for location, motif in locations:
     digest = hashlib.sha256(data).digest()
     assert digest not in illustrations, f"Repeated illustration {motif}"
     illustrations.add(digest)
+    if location == "dayBloom":
+        poster = struct.unpack(">II", data[16:24])
+        frames = root / "Resources/Assets.xcassets/PeonyBloom.imageset"
+        atlas = json.loads((frames / "Contents.json").read_text())["images"][0]
+        png = (frames / atlas["filename"]).read_bytes()
+        assert poster[0] == poster[1] and png[25] == 6
+        assert struct.unpack(">II", png[16:24]) == (poster[0] * 8, poster[1] * 8)
 images = 0
 for asset in (root / "Resources/Assets.xcassets").glob("*.appiconset/Contents.json"):
     image = json.loads(asset.read_text())["images"][0]

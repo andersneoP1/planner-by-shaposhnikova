@@ -25,11 +25,58 @@ extension View {
     }
 }
 
+/// One finite sequence per foreground visit. The start belongs to Today, so a
+/// recycled LazyVStack header can resume at the right frame without replaying.
+struct PeonyBloom {
+    static let columns = 8
+    static let frameCount = columns * columns
+    static let atlas = "PeonyBloom"
+    private(set) var ticks: [Date] = []
+
+    mutating func start(at date: Date) {
+        guard ticks.isEmpty else { return }
+        // Allow the onboarding sheet to clear the header before the first petal opens.
+        ticks = (0..<Self.frameCount).map { date.addingTimeInterval(0.24 + Double($0) / 30) }
+    }
+
+    func frame(at date: Date) -> Int {
+        ticks.lastIndex(where: { $0 <= date }) ?? 0
+    }
+}
+
+private struct OpeningPeony: View {
+    let bloom: PeonyBloom
+    let motif: Illustration
+    let side: CGFloat
+
+    var body: some View {
+        TimelineView(.explicit(bloom.ticks)) { context in
+            let frame = bloom.frame(at: context.date)
+            if frame == PeonyBloom.frameCount - 1 {
+                BotanicalArt(motif: motif)
+            } else {
+                let n = PeonyBloom.columns
+                let span = side * CGFloat(n)
+                Image(decorative: PeonyBloom.atlas).resizable().interpolation(.high)
+                    .frame(width: span, height: span)
+                    .offset(x: -side * CGFloat(frame % n), y: -side * CGFloat(frame / n))
+                    .frame(width: side, height: side, alignment: .topLeading)
+                    .clipped()
+            }
+        }
+        .id(bloom.ticks.first)
+        .frame(width: side, height: side)
+        .transaction { $0.animation = nil }
+        .accessibilityHidden(true).allowsHitTesting(false)
+    }
+}
+
 struct PageHeading: View {
     let title: String
     let motif: Illustration
     var eyebrow: String?
     var signature: String?
+    var bloom: PeonyBloom?
     @Environment(\.palette) private var p
     @Environment(\.dynamicTypeSize) private var type
 
@@ -50,8 +97,14 @@ struct PageHeading: View {
         .frame(maxWidth: .infinity, minHeight: eyebrow == nil ? 85 : 106, alignment: .leading)
         .overlay(alignment: .trailing) {
             if !type.isAccessibilitySize {
-                BotanicalArt(motif: motif).frame(width: eyebrow == nil ? 89 : 98)
-                    .rotationEffect(.degrees(-4)).offset(x: 4)
+                Group {
+                    if let bloom {
+                        OpeningPeony(bloom: bloom, motif: motif, side: 98)
+                    } else {
+                        BotanicalArt(motif: motif).frame(width: eyebrow == nil ? 89 : 98)
+                    }
+                }
+                .rotationEffect(.degrees(-4)).offset(x: 4)
             }
         }
         .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)

@@ -3,7 +3,12 @@ import SwiftUI
 struct TodayView: View {
     @Environment(Planner.self) private var app
     @Environment(\.palette) private var p
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var bloom = PeonyBloom()
+
     var body: some View {
+        let visible = phase == .active && app.page == .today && !app.onboarding
         let day = app.selected
         let c = app.calendar
         let today = c.isDate(day, inSameDayAs: app.now)
@@ -18,7 +23,8 @@ struct TodayView: View {
                     PageHeading(
                         title: title(for: day, today: today), motif: .dayBloom,
                         eyebrow: app.prefs.format(day, today ? "day" : "date"),
-                        signature: today && !app.prefs.name.clean.isEmpty ? app.prefs.name.clean : nil)
+                        signature: today && !app.prefs.name.clean.isEmpty ? app.prefs.name.clean : nil,
+                        bloom: app.prefs.motion && !reduceMotion ? bloom : nil)
                     WeekStrip(day: day)
                         .padding(.vertical, 9)
                         .overlay(alignment: .top) { Divider() }
@@ -46,6 +52,12 @@ struct TodayView: View {
                     Button(localized("Search"), systemImage: "magnifyingglass") { app.sheet = .search }
                 }
             }
+        }
+        .onChange(of: visible, initial: true) { _, showing in
+            if showing { bloom.start(at: .now) }
+        }
+        .onChange(of: phase) { _, value in
+            if value == .background { bloom = PeonyBloom() }
         }
     }
 

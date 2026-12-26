@@ -155,6 +155,9 @@ final class PlannerUITests: XCTestCase {
     func testRussianAndAccessibility() throws {
         let app = launch(language: "ru")
         XCTAssertTrue(app.tabBars.buttons["Сегодня"].waitForExistence(timeout: 8))
+        // Keep the finished bloom in this reference shot. The animation is decorative
+        // and deliberately has no accessibility element for XCTest to wait on.
+        Thread.sleep(forTimeInterval: 2.6)
         capture("09-Russian")
         try app.performAccessibilityAudit(for: [.elementDetection, .sufficientElementDescription])
         tap(app.tabBars.buttons["Календарь"])
