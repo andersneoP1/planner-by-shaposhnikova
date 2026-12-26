@@ -23,6 +23,14 @@ struct CustomTheme: Entity {
     var glass = GlassLevel.regular
     var plot = PlotStyle.bars
 
+    func usesDarkMode(systemDark: Bool) -> Bool {
+        switch appearance {
+        case .system: systemDark
+        case .light: false
+        case .dark, .oled: true
+        }
+    }
+
     static let presets: [CustomTheme] =
         ([
             .init(name: "Apple Classic", accent: 0x0071DB),
@@ -106,7 +114,8 @@ struct ThemeColors: Sendable {
     let warning: Int
     let positive: Int
 
-    init(theme: CustomTheme, night: Bool, strong: Bool) {
+    init(theme: CustomTheme, night systemDark: Bool, strong: Bool) {
+        let night = theme.usesDarkMode(systemDark: systemDark)
         let canvas = theme.appearance == .oled ? 0 : (night ? 0x1C1921 : 0xF4F1E9)
         let base = theme.appearance == .oled ? canvas : theme.background ?? canvas
         let inkBase = night ? 0xFFFFFF : 0x000000

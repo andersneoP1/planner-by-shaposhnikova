@@ -134,7 +134,9 @@ import Testing
                     #expect(color.contrast(palette.background) >= ratio)
                     #expect(color.contrast(palette.card) >= ratio)
                 }
-                #expect(palette.accent.contrast(night ? 0x000000 : 0xFFFFFF) >= ratio)
+                if theme.appearance == .oled { #expect(palette.background == 0x000000) }
+                let dark = theme.usesDarkMode(systemDark: night)
+                #expect(palette.accent.contrast(dark ? 0x000000 : 0xFFFFFF) >= ratio)
             }
         }
     }

@@ -45,7 +45,7 @@ struct Palette: Sendable {
     var sheet: Color { card.opacity(soft ? 0.89 : 1) }
 
     init(theme: CustomTheme, scheme: ColorScheme, contrast: Bool, transparent: Bool) {
-        let night = scheme == .dark
+        let night = theme.usesDarkMode(systemDark: scheme == .dark)
         dark = night
         let strong = contrast || theme.contrast
         let colors = ThemeColors(theme: theme, night: night, strong: strong)
